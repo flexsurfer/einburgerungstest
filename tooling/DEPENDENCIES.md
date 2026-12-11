@@ -1,6 +1,6 @@
 # Dependency maintenance
 
-Reviewed on 17 November 2026. Install with Node 26.13.1 LTS and pnpm 12.21.0
+Dependency audit updated on 11 December 2026. Install with Node 26.13.1 LTS and pnpm 12.21.0
 using the committed `.nvmrc`, `packageManager`, workspace policy, and lockfile.
 Node 24 LTS from 24.22.3 is also supported across the public packages and hosts.
 Dependabot's updater currently runs 24.22.3 independently of our CI setup and
@@ -12,9 +12,7 @@ matrix aligned with security releases; local and EAS defaults remain Node 26.
 
 - TypeScript 6.0.3 is the newest compiler supported by typescript-eslint's
   `>=4.8.4 <6.1.0` peer range. Upgrade to TypeScript 7 when the parser supports it.
-- typescript-eslint 8.72.2 is the newest release outside the 24-hour quarantine
-  at review time. Version 8.73.0 was published on 16 November at 17:07 UTC.
-- Expo SDK 58.0.25 selects React/React DOM 19.3.0, React Native 0.88.1,
+- Expo SDK 58.1.2 selects React/React DOM 19.3.0, React Native 0.88.2,
   AsyncStorage 2.2.0, SVG 15.16.0, and its matching Expo modules. Keep public and
   website React aligned with the native renderer. `expo install --check` and
   `expo-doctor` must pass after changes.
@@ -26,11 +24,15 @@ matrix aligned with security releases; local and EAS defaults remain Node 26.
 
 ## Temporary exceptions
 
-- The public parser and Expo fingerprint each require minimatch 10, affected by
+- Expo fingerprint still requires minimatch 10, affected by
   [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-  Parent-specific overrides select 11.0.8. Linting, type checking, Expo
-  fingerprinting, tests, exports, and native builds validate the consumers.
-  Remove each override when its parent adopts a patched version.
+  The Expo host overrides that dependency to 11.0.12. Remove the override when
+  fingerprint adopts a patched version. The public parser supports minimatch 11
+  as of typescript-eslint 8.74.0.
+- `react-native-svg` uses `css-select` 5, which requests `css-what` 6.
+  The Expo host overrides that edge to 8.1.0 to fix selector parsing and
+  serialization advisories. Remove the override when the upstream dependency
+  range accepts a patched parser.
 - Expo's `ua-parser-js@1.0.41` transitive dependency is the last MIT-licensed
   1.x release. Its npm-signed 2025 tarball predates provenance on 2.x. Only that
   exact version is exempt from provenance downgrade detection; integrity and
