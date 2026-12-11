@@ -407,3 +407,12 @@ input:focus-visible {
     letter-spacing: -1px;
   }
 }
+
+.guide-section,
+.guide-list {
+  max-width: 72ch;
+  line-height: 1.75;
+}
+.guide-list li + li {
+  margin-block-start: 0.6em;
+}

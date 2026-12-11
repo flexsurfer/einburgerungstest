@@ -337,6 +337,7 @@ h2 em {
 }
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .hero-actions .button {
