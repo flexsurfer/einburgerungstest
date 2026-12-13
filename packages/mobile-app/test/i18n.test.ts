@@ -38,3 +38,23 @@ describe("mobile localization", () => {
     expect(translate("uk", "mistakesPlural", { count })).toBe(label);
   });
 });
+
+describe("About the app", () => {
+  it.each(["en", "de", "ru", "uk", "tr", "ar"] as const)(
+    "identifies the independent app and its sources in %s",
+    (language) => {
+      expect(translate(language, "independentApp")).toContain("BAMF");
+      expect(translate(language, "bamfCatalogue")).toContain("PDF");
+      for (const key of [
+        "aboutApp",
+        "privacyPolicy",
+        "onDeviceData",
+        "linkUnavailable",
+      ] as const) {
+        expect(translate(language, key).length).toBeGreaterThan(0);
+        if (language !== "en")
+          expect(translate(language, key)).not.toBe(translate("en", key));
+      }
+    },
+  );
+});

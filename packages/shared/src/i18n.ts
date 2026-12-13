@@ -32,6 +32,14 @@ const en = {
   continue: "Continue",
   done: "Done",
   settings: "Settings",
+  aboutApp: "About this app",
+  independentApp:
+    "Independent study app. The questions come from the BAMF catalogue. We are not affiliated with the German government. Translations and explanations are our own.",
+  onDeviceData:
+    "Your progress, bookmarks and settings stay on this device. The app has no ads or analytics. Clear the app’s storage to remove all saved data.",
+  privacyPolicy: "Privacy policy",
+  bamfCatalogue: "BAMF question catalogue (PDF)",
+  linkUnavailable: "Couldn’t open this link. You can copy the address below.",
   language: "Language",
   languageDescription: "Choose the language used by the app.",
   federalState: "Federal state",
@@ -184,6 +192,15 @@ const de: TranslationDictionary = {
   continue: "Weiter",
   done: "Fertig",
   settings: "Einstellungen",
+  aboutApp: "Über die App",
+  independentApp:
+    "Unabhängige Lern-App mit Fragen aus dem BAMF-Katalog. Wir sind keine staatliche Stelle. Übersetzungen und Erklärungen stammen von uns.",
+  onDeviceData:
+    "Lernfortschritt, Lesezeichen und Einstellungen bleiben auf diesem Gerät. Die App enthält weder Werbung noch Analysedienste. Lösche den App-Speicher, um alle gespeicherten Daten zu entfernen.",
+  privacyPolicy: "Datenschutzerklärung",
+  bamfCatalogue: "BAMF-Fragenkatalog (PDF)",
+  linkUnavailable:
+    "Der Link konnte nicht geöffnet werden. Du kannst die Adresse unten kopieren.",
   language: "Sprache",
   languageDescription: "Wähle die Sprache der App.",
   federalState: "Bundesland",
@@ -336,6 +353,14 @@ const ru: TranslationDictionary = {
   continue: "Продолжить",
   done: "Готово",
   settings: "Настройки",
+  aboutApp: "О приложении",
+  independentApp:
+    "Независимый тренажёр с вопросами из каталога BAMF. Мы не представляем государственные органы Германии. Переводы и пояснения подготовлены проектом.",
+  onDeviceData:
+    "Прогресс, закладки и настройки хранятся на этом устройстве. В приложении нет рекламы и аналитики. Чтобы удалить все данные, очистите хранилище приложения.",
+  privacyPolicy: "Политика конфиденциальности",
+  bamfCatalogue: "Каталог вопросов BAMF (PDF)",
+  linkUnavailable: "Не удалось открыть ссылку. Скопируйте адрес ниже.",
   language: "Язык",
   languageDescription: "Выберите язык приложения.",
   federalState: "Федеральная земля",
@@ -486,6 +511,14 @@ const uk: TranslationDictionary = {
   continue: "Продовжити",
   done: "Готово",
   settings: "Налаштування",
+  aboutApp: "Про застосунок",
+  independentApp:
+    "Незалежний тренажер із запитаннями з каталогу BAMF. Ми не представляємо державні органи Німеччини. Переклади й пояснення підготувала команда проєкту.",
+  onDeviceData:
+    "Прогрес, закладки й налаштування зберігаються на цьому пристрої. У застосунку немає реклами й аналітики. Щоб видалити всі дані, очистьте сховище застосунку.",
+  privacyPolicy: "Політика конфіденційності",
+  bamfCatalogue: "Каталог запитань BAMF (PDF)",
+  linkUnavailable: "Не вдалося відкрити посилання. Скопіюйте адресу нижче.",
   language: "Мова",
   languageDescription: "Виберіть мову застосунку.",
   federalState: "Федеральна земля",
@@ -637,6 +670,14 @@ const tr: TranslationDictionary = {
   continue: "Devam",
   done: "Bitti",
   settings: "Ayarlar",
+  aboutApp: "Uygulama hakkında",
+  independentApp:
+    "BAMF kataloğundaki soruları kullanan bağımsız bir çalışma uygulamasıdır. Almanya’daki resmî kurumları temsil etmiyoruz. Çevirileri ve açıklamaları biz hazırladık.",
+  onDeviceData:
+    "İlerlemeniz, yer imleriniz ve ayarlarınız bu cihazda saklanır. Uygulamada reklam veya analiz aracı yoktur. Tüm kayıtları silmek için uygulamanın depolama alanını temizleyin.",
+  privacyPolicy: "Gizlilik politikası",
+  bamfCatalogue: "BAMF soru kataloğu (PDF)",
+  linkUnavailable: "Bağlantı açılamadı. Aşağıdaki adresi kopyalayabilirsiniz.",
   language: "Dil",
   languageDescription: "Uygulamanın dilini seçin.",
   federalState: "Federal eyalet",
@@ -786,6 +827,14 @@ const ar: TranslationDictionary = {
   continue: "متابعة",
   done: "تم",
   settings: "الإعدادات",
+  aboutApp: "حول التطبيق",
+  independentApp:
+    "تطبيق مستقل للتدريب يستخدم أسئلة من كتالوج BAMF. لا نمثل أي جهة حكومية ألمانية. أعددنا الترجمات والشروح بأنفسنا.",
+  onDeviceData:
+    "تُحفظ بيانات تقدّمك وإشاراتك المرجعية وإعداداتك على هذا الجهاز. لا يحتوي التطبيق على إعلانات أو أدوات تحليل. لحذف كل البيانات، امسح مساحة تخزين التطبيق.",
+  privacyPolicy: "سياسة الخصوصية",
+  bamfCatalogue: "كتالوج أسئلة BAMF ‏(PDF)",
+  linkUnavailable: "تعذّر فتح الرابط. يمكنك نسخ العنوان أدناه.",
   language: "اللغة",
   languageDescription: "اختر لغة التطبيق.",
   federalState: "الولاية الاتحادية",

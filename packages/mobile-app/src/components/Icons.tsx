@@ -108,6 +108,30 @@ export const CheckIcon = ({ color, size = 18 }: IconProps) => (
   </Svg>
 );
 
+export const GlobeIcon = ({ color, size = 22 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={1.8} />
+    <Path
+      d="M3 12h18M12 3c5.4 4.8 5.4 13.2 0 18-5.4-4.8-5.4-13.2 0-18Z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const InfoIcon = ({ color, size = 22 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={1.8} />
+    <Path
+      d="M12 7.5h.01M12 11v5.5"
+      stroke={color}
+      strokeWidth={2.2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
 export const HomeIcon = ({ color, size = 20 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path

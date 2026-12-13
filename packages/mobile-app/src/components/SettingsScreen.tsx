@@ -32,6 +32,7 @@ import {
   XCircleIcon,
 } from "./Icons";
 import { LandSelection } from "./LandSelection";
+import { AboutLinks } from "./AboutLinks";
 
 type ThemeOption = {
   value: ThemePreference;
@@ -347,6 +348,24 @@ export const SettingsScreen = memo(() => {
                   },
                 )}
               </View>
+            </View>
+
+            <View style={[styleSheet.sectionBlock, styleSheet.sectionSpacing]}>
+              <View style={styleSheet.sectionHeader}>
+                <Text
+                  accessibilityRole="header"
+                  style={styleSheet.sectionTitle}
+                >
+                  {t("aboutApp")}
+                </Text>
+                <Text style={styleSheet.sectionDescription}>
+                  {t("independentApp")}
+                </Text>
+                <Text style={styleSheet.sectionDescription}>
+                  {t("onDeviceData")}
+                </Text>
+              </View>
+              <AboutLinks />
             </View>
 
             <View style={[styleSheet.sectionBlock, styleSheet.sectionSpacing]}>
@@ -672,7 +691,7 @@ const styles = (colors: Colors, isWide = false) =>
     modalDoneButton: {
       minWidth: 52,
       flexShrink: 0,
-      minHeight: 42,
+      minHeight: 48,
       alignItems: "flex-end",
       justifyContent: "center",
     },
