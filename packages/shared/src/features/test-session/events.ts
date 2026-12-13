@@ -150,18 +150,24 @@ export const registerTestSessionEvents: AppModule = (registrar) => {
 
   registrar.regEvent(
     appIds.events.testSessionReviewQuestionSelected,
-    ({ draftState }, questionIndex) => {
+    (
+      { draftState },
+      questionIndex,
+      filter = draftState.testSessionReviewFilter,
+    ) => {
       if (
         draftState.testSessionStatus !== "completed" ||
+        !isReviewFilter(filter) ||
         !Number.isInteger(questionIndex)
       )
         return;
       const items = selectReviewItems(
         draftState.testSessionQuestions,
         draftState.testSessionAnswers,
-        draftState.testSessionReviewFilter,
+        filter,
       );
       if (items.some((item) => item.questionIndex === questionIndex)) {
+        draftState.testSessionReviewFilter = filter;
         draftState.testSessionReviewQuestionIndex = questionIndex;
       }
     },

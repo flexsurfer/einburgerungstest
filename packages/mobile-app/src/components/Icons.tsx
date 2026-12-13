@@ -181,6 +181,48 @@ export const CheckCircleIcon = ({ color, size = 23 }: IconProps) => (
   </Svg>
 );
 
+export const MinusCircleIcon = ({ color, size = 22 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={2} />
+    <Path d="M8 12h8" stroke={color} strokeWidth={2} strokeLinecap="round" />
+  </Svg>
+);
+
+export const TrophyIcon = ({ color, size = 26 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v1a5 5 0 0 0 5 5m9-6h4v1a5 5 0 0 1-5 5m-4 3v3c0 2-1 3-3 4m3-4c0 2 1 3 3 4M6 21h12"
+      stroke={color}
+      strokeWidth={1.9}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+export const RestartIcon = ({ color, size = 18 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M21 4v6h-6m6 0a9 9 0 1 0-1.6 7"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+export const GridIcon = ({ color, size = 17 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
 export const TargetIcon = ({ color, size = 23 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Circle cx="12" cy="12" r="8.5" stroke={color} strokeWidth={1.8} />

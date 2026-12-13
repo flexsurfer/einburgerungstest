@@ -17,6 +17,19 @@ export const registerTestSessionSubscriptions: AppModule = (registrar) => {
     stateKeys.testSessionReviewQuestionIndex,
   );
 
+  // Preview another filter without moving the open review's cursor.
+  registrar.regSub(
+    appIds.subscriptions.testSessionReviewPreview,
+    () => [
+      [appIds.subscriptions.testSessionQuestions],
+      [appIds.subscriptions.testSessionAnswers],
+      [appIds.subscriptions.testSessionStatus],
+    ],
+    ([questions, answers, status], filter) =>
+      status === "completed"
+        ? selectReviewItems(questions, answers, filter)
+        : [],
+  );
   registrar.regSub(
     appIds.subscriptions.testSessionReviewItems,
     () => [

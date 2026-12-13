@@ -183,6 +183,38 @@ describe("completed exam review", () => {
     expect(review().current.questionIndex).toBe(7);
   });
 
+  it("previews filters without moving the cursor and commits a matching question together with its filter", () => {
+    const { harness, dispatch, start, answer, finish, review } = fixture();
+    const preview = (filter) =>
+      harness.getSubscriptionValue([
+        appIds.subscriptions.testSessionReviewPreview,
+        filter,
+      ]);
+    start();
+    answer(0, 0);
+    answer(2, 1);
+    answer(6, 2);
+    expect(preview("incorrect")).toEqual([]);
+    finish();
+    dispatch(appIds.events.testSessionReviewOpened, "correct");
+    expect(preview("incorrect").map((item) => item.questionIndex)).toEqual([
+      2, 6,
+    ]);
+    expect(review().current.questionIndex).toBe(0);
+    for (const [index, filter] of [
+      [1, "incorrect"],
+      [2, "invalid"],
+    ]) {
+      dispatch(appIds.events.testSessionReviewQuestionSelected, index, filter);
+      expect(harness.getState().testSessionReviewFilter).toBe("correct");
+      expect(review().current.questionIndex).toBe(0);
+    }
+    dispatch(appIds.events.testSessionReviewQuestionSelected, 6, "incorrect");
+    expect(harness.getState().testSessionReviewFilter).toBe("incorrect");
+    expect(review().current.questionIndex).toBe(6);
+    expect(review().position).toBe(1);
+  });
+
   it("keeps the submission and practice progress unchanged while reviewing", () => {
     const { harness, dispatch, start, answer, finish } = fixture();
     dispatch(appIds.events.practiceQuestionAnswered, 1, 1);

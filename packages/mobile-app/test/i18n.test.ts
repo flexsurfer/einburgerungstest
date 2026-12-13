@@ -1,5 +1,34 @@
-import { describe, expect, it } from "vitest";
-import { categoryDisplayName, resolveLanguage, translate } from "../src/i18n";
+import { describe, expect, it, vi } from "vitest";
+import {
+  categoryDisplayName,
+  formatReviewMistakes,
+  resolveLanguage,
+  translate,
+} from "../src/i18n";
+
+it.each([
+  ["ru", 1, "Разобрать 1 ошибку"],
+  ["ru", 2, "Разобрать 2 ошибки"],
+  ["ru", 5, "Разобрать 5 ошибок"],
+  ["ru", 11, "Разобрать 11 ошибок"],
+  ["ru", 21, "Разобрать 21 ошибку"],
+  ["uk", 21, "Розібрати 21 помилку"],
+  ["uk", 22, "Розібрати 22 помилки"],
+  ["de", 2, "2 Fehler ansehen"],
+  ["en", 1, "Review 1 mistake"],
+  ["tr", 3, "Hataları incele (3)"],
+  ["ar", 3, `مراجعة الأخطاء (${(3).toLocaleString("ar")})`],
+] as const)(
+  "formats review actions in %s for %i mistakes",
+  (language, count, label) => {
+    vi.stubGlobal("Intl", { PluralRules: undefined });
+    try {
+      expect(formatReviewMistakes(language, count)).toBe(label);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 describe("mobile localization", () => {
   it("normalizes supported device locales and falls back to English", () => {

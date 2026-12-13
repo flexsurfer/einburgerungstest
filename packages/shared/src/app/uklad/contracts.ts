@@ -264,7 +264,10 @@ export interface AppContracts extends UkladContracts {
     [appIds.events.testSessionReviewFilterSelected]: [
       filter: TestSessionReviewFilter,
     ];
-    [appIds.events.testSessionReviewQuestionSelected]: [questionIndex: number];
+    [appIds.events.testSessionReviewQuestionSelected]: [
+      questionIndex: number,
+      filter?: TestSessionReviewFilter,
+    ];
     [appIds.events.testSessionReviewStepped]: [direction: -1 | 1];
 
     [appIds.events.navigationQuestionSelected]: [questionIndex: number];
@@ -407,6 +410,10 @@ export interface AppContracts extends UkladContracts {
     };
     [appIds.subscriptions.testSessionReviewItems]: {
       params: [];
+      result: TestSessionReviewItem[];
+    };
+    [appIds.subscriptions.testSessionReviewPreview]: {
+      params: [filter: TestSessionReviewFilter];
       result: TestSessionReviewItem[];
     };
     [appIds.subscriptions.testSessionReview]: {

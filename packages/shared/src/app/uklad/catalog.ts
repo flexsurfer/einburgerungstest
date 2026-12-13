@@ -128,6 +128,7 @@ export const appIds = {
     testSessionReviewFilter: "test-session/review-filter",
     testSessionReviewQuestionIndex: "test-session/review-question-index",
     testSessionReviewItems: "test-session/review-items",
+    testSessionReviewPreview: "test-session/review-preview",
     testSessionReview: "test-session/review",
 
     practiceFavoriteCount: "practice/favorite-count",

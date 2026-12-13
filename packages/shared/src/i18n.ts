@@ -136,6 +136,27 @@ const en = {
   answeredProgressShort: "{answered} of {total} answered",
   timeRemaining: "TIME REMAINING",
   examResult: "EXAM RESULT",
+  perfectExam: "Perfect score",
+  allCorrect: "All answers correct",
+  passingScore: "Pass mark · {count}",
+  abovePassingScore: "{count} above the pass mark",
+  atPassingScore: "Pass mark reached",
+  onePointShort: "1 point short",
+  pointsShort: "{count} points short",
+  examTimeExpired: "Time’s up",
+  examMistakesAdded: "Saved to Mistakes",
+  reviewExamMistakes: "Review {mistakes}",
+  reviewSkipped: "Review unanswered ({count})",
+  newExam: "New exam",
+  examQuestion: "Question {number}",
+  catalogueNumber: "Catalogue no. {number}",
+  otherOptions: "Other options",
+  hideOtherOptions: "Hide other options",
+  reviewPrevious: "Previous",
+  reviewNext: "Next",
+  goToSkipped: "Unanswered",
+  goToResults: "Results",
+  goToQuestions: "View questions",
   scoreOf: "of {total}",
   passed: "You passed",
   notPassed: "Not passed yet",
@@ -298,6 +319,27 @@ const de: TranslationDictionary = {
   answeredProgressShort: "{answered} von {total} beantwortet",
   timeRemaining: "VERBLEIBENDE ZEIT",
   examResult: "PRÜFUNGSERGEBNIS",
+  perfectExam: "Fehlerfrei",
+  allCorrect: "Alles richtig",
+  passingScore: "Zum Bestehen · {count}",
+  abovePassingScore: "{count} über der Grenze",
+  atPassingScore: "Genau erreicht",
+  onePointShort: "1 Punkt fehlt",
+  pointsShort: "{count} Punkte fehlen",
+  examTimeExpired: "Zeit abgelaufen",
+  examMistakesAdded: "Unter „Fehler“ gespeichert",
+  reviewExamMistakes: "{mistakes} ansehen",
+  reviewSkipped: "Offene Fragen ansehen ({count})",
+  newExam: "Neue Prüfung",
+  examQuestion: "Frage {number}",
+  catalogueNumber: "Nr. {number} im Katalog",
+  otherOptions: "Weitere Antworten",
+  hideOtherOptions: "Weitere Antworten ausblenden",
+  reviewPrevious: "Zurück",
+  reviewNext: "Weiter",
+  goToSkipped: "Offene Fragen",
+  goToResults: "Ergebnis",
+  goToQuestions: "Zu den Fragen",
   scoreOf: "von {total}",
   passed: "Bestanden",
   notPassed: "Noch nicht bestanden",
@@ -458,6 +500,27 @@ const ru: TranslationDictionary = {
   answeredProgressShort: "Отвечено {answered} из {total}",
   timeRemaining: "ОСТАЛОСЬ ВРЕМЕНИ",
   examResult: "РЕЗУЛЬТАТ ЭКЗАМЕНА",
+  perfectExam: "Без ошибок",
+  allCorrect: "Все ответы верны",
+  passingScore: "Для сдачи — {count}",
+  abovePassingScore: "На {count} выше порога",
+  atPassingScore: "Порог достигнут",
+  onePointShort: "Не хватило 1 балла",
+  pointsShort: "Не хватило {count} баллов",
+  examTimeExpired: "Время вышло",
+  examMistakesAdded: "Неверные ответы сохранены в «Ошибках»",
+  reviewExamMistakes: "Разобрать {mistakes}",
+  reviewSkipped: "Разобрать пропуски ({count})",
+  newExam: "Новый экзамен",
+  examQuestion: "Вопрос {number}",
+  catalogueNumber: "№ {number} в каталоге",
+  otherOptions: "Остальные варианты",
+  hideOtherOptions: "Скрыть остальные варианты",
+  reviewPrevious: "Назад",
+  reviewNext: "Дальше",
+  goToSkipped: "К пропускам",
+  goToResults: "К итогам",
+  goToQuestions: "К вопросам",
   scoreOf: "из {total}",
   passed: "Экзамен сдан",
   notPassed: "Пока не сдан",
@@ -617,6 +680,27 @@ const uk: TranslationDictionary = {
   answeredProgressShort: "Відповіді: {answered} із {total}",
   timeRemaining: "ЗАЛИШИЛОСЯ ЧАСУ",
   examResult: "РЕЗУЛЬТАТ ІСПИТУ",
+  perfectExam: "Без помилок",
+  allCorrect: "Усі відповіді правильні",
+  passingScore: "Для складання — {count}",
+  abovePassingScore: "На {count} понад мінімум",
+  atPassingScore: "Мінімум набрано",
+  onePointShort: "Бракує 1 бала",
+  pointsShort: "Бракує {count} балів",
+  examTimeExpired: "Час вийшов",
+  examMistakesAdded: "Неправильні відповіді збережено в «Помилках»",
+  reviewExamMistakes: "Розібрати {mistakes}",
+  reviewSkipped: "Розібрати пропущені ({count})",
+  newExam: "Новий іспит",
+  examQuestion: "Запитання {number}",
+  catalogueNumber: "№ {number} у каталозі",
+  otherOptions: "Інші варіанти",
+  hideOtherOptions: "Сховати інші варіанти",
+  reviewPrevious: "Назад",
+  reviewNext: "Далі",
+  goToSkipped: "До пропущених",
+  goToResults: "До підсумків",
+  goToQuestions: "До запитань",
   scoreOf: "із {total}",
   passed: "Іспит складено",
   notPassed: "Поки не складено",
@@ -775,6 +859,27 @@ const tr: TranslationDictionary = {
   answeredProgressShort: "{total} sorudan {answered} yanıtlandı",
   timeRemaining: "KALAN SÜRE",
   examResult: "SINAV SONUCU",
+  perfectExam: "Hatasız",
+  allCorrect: "Tüm yanıtlar doğru",
+  passingScore: "Geçme puanı · {count}",
+  abovePassingScore: "Sınırın {count} puan üstünde",
+  atPassingScore: "Sınıra ulaştınız",
+  onePointShort: "1 puan eksik",
+  pointsShort: "{count} puan eksik",
+  examTimeExpired: "Süre doldu",
+  examMistakesAdded: "Hatalar bölümüne kaydedildi",
+  reviewExamMistakes: "Hataları incele ({count})",
+  reviewSkipped: "Boşları incele ({count})",
+  newExam: "Yeni sınav",
+  examQuestion: "Soru {number}",
+  catalogueNumber: "Katalog no. {number}",
+  otherOptions: "Diğer seçenekler",
+  hideOtherOptions: "Diğer seçenekleri gizle",
+  reviewPrevious: "Önceki",
+  reviewNext: "Sonraki",
+  goToSkipped: "Boşlar",
+  goToResults: "Sonuç",
+  goToQuestions: "Sorulara git",
   scoreOf: "toplam {total}",
   passed: "Geçtiniz",
   notPassed: "Henüz geçemediniz",
@@ -931,6 +1036,27 @@ const ar: TranslationDictionary = {
   answeredProgressShort: "تمت الإجابة عن {answered} من {total}",
   timeRemaining: "الوقت المتبقي",
   examResult: "نتيجة الامتحان",
+  perfectExam: "بلا أخطاء",
+  allCorrect: "كل الإجابات صحيحة",
+  passingScore: "حد النجاح {count}",
+  abovePassingScore: "فوق الحد بـ {count}",
+  atPassingScore: "بلغت حد النجاح",
+  onePointShort: "تنقصك نقطة واحدة",
+  pointsShort: "المتبقي للنجاح {count}",
+  examTimeExpired: "انتهى الوقت",
+  examMistakesAdded: "حُفظت الإجابات الخاطئة في «الأخطاء»",
+  reviewExamMistakes: "مراجعة الأخطاء ({count})",
+  reviewSkipped: "مراجعة ما لم تُجب عنه ({count})",
+  newExam: "امتحان جديد",
+  examQuestion: "السؤال {number}",
+  catalogueNumber: "رقم {number} في الفهرس",
+  otherOptions: "الخيارات الأخرى",
+  hideOtherOptions: "إخفاء الخيارات الأخرى",
+  reviewPrevious: "السابق",
+  reviewNext: "التالي",
+  goToSkipped: "بلا إجابة",
+  goToResults: "النتيجة",
+  goToQuestions: "عرض الأسئلة",
   scoreOf: "من {total}",
   passed: "لقد نجحت",
   notPassed: "لم تنجح بعد",
@@ -978,6 +1104,15 @@ const translations: Record<AppLanguage, TranslationDictionary> = {
 
 export type TranslationParams = Readonly<Record<string, string | number>>;
 
+function slavicCountForm(value: number) {
+  const count = Math.abs(value);
+  const last = count % 10;
+  if (!Number.isInteger(count) || (count % 100 >= 11 && count % 100 <= 14))
+    return "many";
+  if (last === 1) return "one";
+  return last >= 2 && last <= 4 ? "few" : "many";
+}
+
 export function translate(
   language: AppLanguage,
   key: TranslationKey,
@@ -989,13 +1124,9 @@ export function translate(
     key === "mistakesPlural" &&
     typeof params.count === "number"
   ) {
-    const count = Math.abs(params.count);
-    const lastDigit = count % 10;
-    const lastTwoDigits = count % 100;
-    if (Number.isInteger(count) && (lastTwoDigits < 11 || lastTwoDigits > 14)) {
-      if (lastDigit === 1) template = uk.mistake;
-      else if (lastDigit >= 2 && lastDigit <= 4) template = "помилки";
-    }
+    const form = slavicCountForm(params.count);
+    if (form === "one") template = uk.mistake;
+    else if (form === "few") template = "помилки";
   }
   return template.replace(/\{(\w+)\}/g, (match, name) =>
     Object.prototype.hasOwnProperty.call(params, name)
@@ -1030,6 +1161,27 @@ export function formatMistakeCount(
     { count },
   );
   return `${number} ${noun}`;
+}
+
+// Hermes on Android does not always include Intl.PluralRules. These action
+// labels also need the accusative, unlike a standalone mistake count.
+export function formatReviewMistakes(
+  language: AppLanguage,
+  count: number,
+): string {
+  const number = count.toLocaleString(language);
+  const forms = {
+    ru: { one: "ошибку", few: "ошибки", many: "ошибок" },
+    uk: { one: "помилку", few: "помилки", many: "помилок" },
+  };
+  const noun =
+    language === "ru" || language === "uk"
+      ? forms[language][slavicCountForm(count)]
+      : translate(language, count === 1 ? "mistake" : "mistakesPlural");
+  return translate(language, "reviewExamMistakes", {
+    count: number,
+    mistakes: `${number} ${noun}`,
+  });
 }
 
 const CATEGORY_KEYS: Record<string, Record<AppLanguage, string>> = {
