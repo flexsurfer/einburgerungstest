@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement, Fragment, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import type { ImageSize } from "react-native";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createUkladTestHarness } from "@ukladjs/core/testing";
 import {
@@ -45,6 +46,20 @@ vi.mock("react-native", async (importOriginal) => {
     ...(await importOriginal<typeof import("react-native")>()),
     View: content,
     Text: content,
+    Image: Object.assign(
+      ({
+        style,
+        accessibilityLabel,
+      }: {
+        style: object[];
+        accessibilityLabel: string;
+      }) =>
+        createElement("img", {
+          alt: accessibilityLabel,
+          style: Object.assign({}, ...style),
+        }),
+      { resolveAssetSource: (source: ImageSize) => source },
+    ),
     ScrollView: content,
     Animated: { View: content },
     PanResponder: { create: () => ({ panHandlers: {} }) },
@@ -70,6 +85,7 @@ vi.mock("react-native", async (importOriginal) => {
   };
 });
 vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ left: 0, right: 0 }),
   SafeAreaProvider: ({ children }: Children) => children,
   SafeAreaView: ({ children }: Children) => children,
 }));
@@ -79,12 +95,20 @@ vi.mock("react-native-svg", () => ({
   Circle: () => null,
 }));
 
-function setup(correct: number, incorrect: number, expired = false) {
+function setup(
+  correct: number,
+  incorrect: number,
+  expired = false,
+  image?: ImageSize,
+) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const runtime = createAppRuntime({ initialQuestions: fixtureQuestions });
+  const initialQuestions = image
+    ? fixtureQuestions.map((q) => ({ ...q, img: { url: "illustration" } }))
+    : fixtureQuestions;
+  const runtime = createAppRuntime({ initialQuestions });
   registerSharedModules(runtime);
   registerMobilePlatform(runtime, {
-    questions: fixtureQuestions,
+    questions: initialQuestions,
     applySystemBarTheme: vi.fn(),
   });
   const harness = createUkladTestHarness(runtime);
@@ -116,7 +140,7 @@ function setup(correct: number, incorrect: number, expired = false) {
       createElement(UkladProvider, {
         runtime,
         children: createElement(MobileImagesProvider, {
-          images: { home: 1 },
+          images: { home: 1, illustration: { uri: "fixture", ...image } },
           children: createElement(
             Fragment,
             null,
@@ -149,6 +173,26 @@ function setup(correct: number, incorrect: number, expired = false) {
   const review = () => container.querySelector("section")?.textContent;
   return { container, target, press, back, review, questions, harness };
 }
+
+it.each([
+  { width: 582, height: 351 },
+  { width: 606, height: 1084 },
+])(
+  "fits a $width × $height illustration to the review card without cropping",
+  async (image) => {
+    const { container, press } = setup(0, 1, false, image);
+    await press("Review 1 mistake");
+    const illustration =
+      container.querySelector<HTMLImageElement>("section img")!;
+    // 360 dp viewport, 13 dp outer gutters, 1 dp borders and 18 dp inner padding.
+    expect(illustration.style.width).toBe("296px");
+    expect(parseFloat(illustration.style.height)).toBeCloseTo(
+      (296 * image.height) / image.width,
+    );
+    expect(illustration.style.maxHeight).toBe("");
+    expect(illustration.alt).toBe("Illustration for question 1");
+  },
+);
 
 it("starts at the first mistake, keeps the two relevant choices and moves on to unanswered questions", async () => {
   const { container, questions, press, review, back } = setup(25, 2);

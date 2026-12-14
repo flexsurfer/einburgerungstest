@@ -2,7 +2,6 @@ import React, { memo } from "react";
 import {
   View,
   Text,
-  Image,
   useWindowDimensions,
   ScrollView,
   StyleSheet,
@@ -12,9 +11,9 @@ import { useColors, type Colors } from "../theme";
 import { BookmarkButton } from "./BookmarkButton";
 import { AnswerList } from "./AnswerList";
 import { Question } from "../types";
-import { useMobileImages } from "../assets";
 import { categoryDisplayName, useI18n } from "../i18n";
 import { TABLET_BREAKPOINT } from "../layout";
+import { QuestionImage, useQuestionImage } from "./QuestionImage";
 
 interface QuestionCardProps {
   question: Question;
@@ -34,8 +33,7 @@ export const QuestionCard = memo<QuestionCardProps>(
     gap = 0,
     scrollable = false,
   }) => {
-    const images = useMobileImages();
-    const uri = question.img?.url ?? undefined;
+    const image = useQuestionImage(question.img?.url);
 
     const inGrid = !scrollable;
     const dimensions = useWindowDimensions();
@@ -46,15 +44,10 @@ export const QuestionCard = memo<QuestionCardProps>(
       ? (screenWidth - horizontalPadding - gap * (numColumns - 1)) / numColumns
       : screenWidth - horizontalPadding;
 
-    const imageSize = uri ? Image.resolveAssetSource(images[uri]) : undefined;
     const wideCard = scrollable && screenWidth >= TABLET_BREAKPOINT;
-    const sideBySide = wideCard && dimensions.fontScale <= 1.2 && !!imageSize;
+    const sideBySide = wideCard && dimensions.fontScale <= 1.2 && !!image;
     const contentWidth = cardWidth - (inGrid ? 32 : 40);
     const imageWidth = sideBySide ? (contentWidth - 20) / 2 : contentWidth;
-    const height =
-      imageSize?.width && imageSize?.height
-        ? imageWidth / (imageSize.width / imageSize.height)
-        : null;
 
     const colors = useColors();
     const { language, t } = useI18n("QuestionCard");
@@ -109,22 +102,20 @@ export const QuestionCard = memo<QuestionCardProps>(
           sideBySide && styleSheet.illustrated,
         ]}
       >
-        {height && uri && question.img && (
+        {image && question.img && (
           <View
             style={[
               styleSheet.questionImageContainer,
               sideBySide && { width: imageWidth, marginBottom: 0 },
             ]}
           >
-            <Image
+            <QuestionImage
+              image={image}
+              width={imageWidth}
               accessible={!question.img.text}
               accessibilityLabel={t("questionImage", {
                 number: question.globalIndex,
               })}
-              resizeMethod="resize"
-              source={images[uri]}
-              style={[styleSheet.image, { width: imageWidth, height }]}
-              resizeMode="contain"
             />
             {question.img.text && (
               <Text style={styleSheet.questionImageText}>
@@ -315,8 +306,6 @@ const styles = (colors: Colors, inGrid: boolean, wideCard: boolean) => {
       lineHeight: 22,
       color: colors.textColor,
     },
-    // The catalogue includes transparent images with black lettering.
-    image: { backgroundColor: "#FFFFFF", borderRadius: 8 },
     questionImageContainer: {
       alignItems: "center",
       marginBottom: inGrid ? 16 : 20,

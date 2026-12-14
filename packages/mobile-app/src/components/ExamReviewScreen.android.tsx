@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   AccessibilityInfo,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,17 +8,18 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   appIds,
   useRuntime,
   useSubscription,
   type TestSessionReviewItem,
 } from "@ebtest/shared/uklad";
-import { useMobileImages } from "../assets";
 import { categoryDisplayName, useI18n } from "../i18n";
 import { useColors } from "../theme";
 import { BookmarkButton } from "./BookmarkButton";
 import { ExamReviewSheet, reviewLabels } from "./ExamReviewSheet";
+import { QuestionImage, useQuestionImage } from "./QuestionImage";
 import {
   ArrowRight,
   ChevronRight,
@@ -28,16 +28,20 @@ import {
   GridIcon,
 } from "./Icons";
 
-function ReviewQuestion({ item }: { item: TestSessionReviewItem }) {
+function ReviewQuestion({
+  item,
+  imageWidth,
+}: {
+  item: TestSessionReviewItem;
+  imageWidth: number;
+}) {
   const c = useColors();
-  const images = useMobileImages();
   const { t, language } = useI18n("ReviewQuestion");
   const [expanded, setExpanded] = useState(false);
   const { question, questionIndex, answerIndex, status } = item;
   const translation = language === "de" ? undefined : question[language];
   const explanation = translation?.explanation || question.explanation;
-  const source = question.img && images[question.img.url];
-  const imageSize = source ? Image.resolveAssetSource(source) : undefined;
+  const image = useQuestionImage(question.img?.url);
   const ink = { color: c.textColor };
   const muted = { color: c.textMutedColor };
 
@@ -104,28 +108,22 @@ function ReviewQuestion({ item }: { item: TestSessionReviewItem }) {
         {!!translation?.question && (
           <Text style={[s.translation, muted]}>{translation.question}</Text>
         )}
-        {source && imageSize?.width && imageSize?.height && (
-          <>
-            <Image
-              source={source}
-              accessible
-              resizeMethod="resize"
-              resizeMode="contain"
+        {image && (
+          <View style={s.imageContainer}>
+            <QuestionImage
+              image={image}
+              width={imageWidth}
               accessibilityLabel={
                 question.img?.text ||
                 t("questionImage", { number: questionIndex + 1 })
               }
-              style={[
-                s.image,
-                { aspectRatio: imageSize.width / imageSize.height },
-              ]}
             />
             {!!question.img?.text && (
               <Text style={[s.translation, s.german, muted]}>
                 {question.img.text}
               </Text>
             )}
-          </>
+          </View>
         )}
         <View style={s.choices}>
           {status === "unanswered" && (
@@ -194,6 +192,13 @@ export function ExamReviewScreen({ onClose }: { onClose: () => void }) {
   const runtime = useRuntime();
   const { t, isRtl } = useI18n("ExamReviewScreen");
   const { width, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const cardWidth = Math.min(
+    s.card.maxWidth,
+    width - insets.left - insets.right - 2 * s.body.paddingHorizontal,
+  );
+  const imageWidth =
+    cardWidth - 2 * (s.card.paddingHorizontal + s.card.borderWidth);
   const { items, current, position } = useSubscription(
     [appIds.subscriptions.testSessionReview],
     "ExamReviewScreen",
@@ -259,7 +264,11 @@ export function ExamReviewScreen({ onClose }: { onClose: () => void }) {
           <BookmarkButton globalIndex={current.question.globalIndex} />
         </View>
       </View>
-      <ReviewQuestion key={current.questionIndex} item={current} />
+      <ReviewQuestion
+        key={current.questionIndex}
+        item={current}
+        imageWidth={imageWidth}
+      />
       <View
         style={[
           s.footer,
@@ -370,13 +379,7 @@ const s = StyleSheet.create({
   german: { textAlign: "left", writingDirection: "ltr" },
   question: { fontSize: 18, lineHeight: 25, fontWeight: "700" },
   translation: { fontSize: 14, lineHeight: 20, marginTop: 4 },
-  image: {
-    width: "100%",
-    maxHeight: 300,
-    marginTop: 14,
-    borderRadius: 8,
-    backgroundColor: "#FFFFFF",
-  },
+  imageContainer: { marginTop: 14 },
   choices: { gap: 9, marginTop: 18 },
   choice: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
   skipped: { fontSize: 14, lineHeight: 20, fontWeight: "500" },
