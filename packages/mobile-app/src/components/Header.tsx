@@ -5,14 +5,29 @@ import {
   Text,
   TouchableOpacity,
   View,
-  type ViewStyle,
 } from "react-native";
-import { appIds, useRuntime, useSubscription } from "@ebtest/shared/uklad";
+import {
+  appIds,
+  useRuntime,
+  useSubscription,
+  type QuestionLayout,
+} from "@ebtest/shared/uklad";
 import { useColors, type Colors } from "../theme";
-import { HomeIcon } from "./Icons";
+import { CardIcon, GridIcon, HomeIcon } from "./Icons";
+import { ExamTimer, FinishExamButton } from "./ExamSessionControls";
 import { categoryDisplayName, useI18n } from "../i18n";
 
-export const Header = memo(({ style }: { style?: ViewStyle }) => {
+const layouts = [
+  { value: "card", label: "singleQuestion", Icon: CardIcon },
+  { value: "grid", label: "questionGrid", Icon: GridIcon },
+] as const;
+
+interface HeaderProps {
+  layout?: QuestionLayout;
+  showExamActions: boolean;
+}
+
+export const Header = memo(({ layout, showExamActions }: HeaderProps) => {
   const runtime = useRuntime();
   const colors = useColors();
   const { language, t } = useI18n("Header");
@@ -56,7 +71,7 @@ export const Header = memo(({ style }: { style?: ViewStyle }) => {
               : categoryDisplayName(selectedCategory, language);
 
   return (
-    <View style={[s.header, showExamResult && s.resultHeader, style]}>
+    <View style={[s.header, showExamResult && s.resultHeader]}>
       <TouchableOpacity
         accessibilityLabel={t("backToHome")}
         accessibilityRole="button"
@@ -87,6 +102,43 @@ export const Header = memo(({ style }: { style?: ViewStyle }) => {
           </>
         )}
       </View>
+      {showExamActions && (
+        <View style={s.examActions}>
+          <ExamTimer />
+          <FinishExamButton compact />
+        </View>
+      )}
+      {layout && (
+        <View style={s.layoutSwitch}>
+          {layouts.map(({ value, label, Icon }) => {
+            const selected = layout === value;
+            return (
+              <TouchableOpacity
+                key={value}
+                accessibilityRole="button"
+                accessibilityLabel={t(label)}
+                accessibilityState={{ selected }}
+                hitSlop={{ top: 4, bottom: 4 }}
+                activeOpacity={0.75}
+                style={[s.layoutOption, selected && s.selectedOption]}
+                onPress={() =>
+                  runtime.dispatch([
+                    appIds.events.navigationQuestionLayoutSelected,
+                    value,
+                  ])
+                }
+              >
+                <Icon
+                  size={21}
+                  color={
+                    selected ? colors.primaryTextColor : colors.textMutedColor
+                  }
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 });
@@ -94,6 +146,7 @@ export const Header = memo(({ style }: { style?: ViewStyle }) => {
 const styles = (colors: Colors) =>
   StyleSheet.create({
     header: {
+      zIndex: 1,
       minHeight: 68,
       flexDirection: "row",
       alignItems: "center",
@@ -118,6 +171,30 @@ const styles = (colors: Colors) =>
     titleContainer: {
       flex: 1,
       minWidth: 0,
+    },
+    examActions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      maxWidth: "66%",
+    },
+    layoutSwitch: {
+      flexDirection: "row",
+      padding: 3,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.borderColor,
+      backgroundColor: colors.surfaceColor,
+    },
+    layoutOption: {
+      width: 48,
+      height: 40,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+    },
+    selectedOption: {
+      backgroundColor: colors.primaryColor,
     },
     eyebrow: {
       color: colors.textMutedColor,

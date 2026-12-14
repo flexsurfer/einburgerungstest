@@ -13,6 +13,10 @@ export const Alert = {
   alert: () => undefined,
 };
 
+export const Linking = {
+  openURL: async (_url: string) => undefined,
+};
+
 export const Platform = {
   get OS() {
     return "android";

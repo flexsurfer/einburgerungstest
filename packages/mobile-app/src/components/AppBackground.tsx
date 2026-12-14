@@ -14,12 +14,12 @@ import { useColors, type Colors } from "../theme";
 
 import { backgroundImageWidth, HOME_IMAGE_ASPECT_RATIO } from "../layout";
 
-function PageGradient({ colors }: { colors: Colors }) {
+function PageGradient({ colors, start }: { colors: Colors; start: number }) {
   return (
     <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Defs>
         <LinearGradient id="appPageGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <Stop offset="0%" stopColor={colors.pageGradientStart} />
+          <Stop offset={start} stopColor={colors.pageGradientStart} />
           <Stop offset="48%" stopColor={colors.pageGradientMiddle} />
           <Stop offset="100%" stopColor={colors.pageGradientEnd} />
         </LinearGradient>
@@ -29,7 +29,7 @@ function PageGradient({ colors }: { colors: Colors }) {
   );
 }
 
-function ImageBottomFade({ colors }: { colors: Colors }) {
+function ImageBottomFade({ color }: { color: string }) {
   return (
     <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Defs>
@@ -40,8 +40,8 @@ function ImageBottomFade({ colors }: { colors: Colors }) {
           x2="0%"
           y2="100%"
         >
-          <Stop offset="0%" stopColor={colors.pageColor} stopOpacity={0} />
-          <Stop offset="100%" stopColor={colors.pageColor} stopOpacity={1} />
+          <Stop offset="0%" stopColor={color} stopOpacity={0} />
+          <Stop offset="100%" stopColor={color} stopOpacity={1} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#appImageBottomFade)" />
@@ -152,11 +152,21 @@ export function AppBackground() {
   const { width, height } = useWindowDimensions();
   const contentWidth = Math.max(0, width - insets.left - insets.right);
   const imageWidth = backgroundImageWidth(contentWidth, height);
+  const inset = imageWidth < contentWidth;
+  // Match all three faded edges to the page behind the centered artwork.
+  const gradientStart =
+    inset && height > 0 ? imageWidth / HOME_IMAGE_ASPECT_RATIO / height : 0;
 
   return (
     <View pointerEvents="none" style={styles.root}>
-      <PageGradient colors={colors} />
+      {/* Android caches SVG gradients at their initial size. */}
+      <PageGradient
+        key={`${width}x${height}`}
+        colors={colors}
+        start={gradientStart}
+      />
       <View
+        key={imageWidth}
         style={[
           styles.imageLayer,
           {
@@ -167,9 +177,11 @@ export function AppBackground() {
       >
         <Image resizeMode="contain" source={images.home} style={styles.image} />
         {theme === "dark" ? <NightSky /> : null}
-        {imageWidth < contentWidth ? <ImageSideFade colors={colors} /> : null}
+        {inset ? <ImageSideFade colors={colors} /> : null}
         <View style={styles.imageFade}>
-          <ImageBottomFade colors={colors} />
+          <ImageBottomFade
+            color={inset ? colors.pageGradientStart : colors.pageColor}
+          />
         </View>
       </View>
     </View>

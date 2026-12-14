@@ -1,4 +1,6 @@
 import React, { memo } from "react";
+import { View } from "react-native";
+import { Header } from "./Header";
 import { QuestionListView } from "./QuestionListView";
 import { QuestionCardView } from "./QuestionCardView";
 import { useIsTablet } from "../hooks/useIsTablet";
@@ -7,7 +9,15 @@ import { ExamResultScreen } from "./ExamResultScreen";
 import { ExamReviewModal } from "./ExamReviewModal";
 
 export const QuestionView = memo(() => {
-  const isTabletDevice = useIsTablet();
+  const wide = useIsTablet();
+  const layout = useSubscription(
+    [appIds.subscriptions.navigationQuestionLayout],
+    "QuestionView",
+  );
+  const pickerOpen = useSubscription(
+    [appIds.subscriptions.navigationQuestionPickerVisible],
+    "QuestionView",
+  );
   const isTestMode = useSubscription(
     [appIds.subscriptions.navigationIsTestMode],
     "QuestionView",
@@ -17,19 +27,29 @@ export const QuestionView = memo(() => {
     "QuestionView",
   );
 
-  if (isTestMode && testSessionStatus === "completed") {
-    return (
-      <>
-        <ExamResultScreen />
-        <ExamReviewModal />
-      </>
-    );
-  }
-
-  // Render appropriate view based on device type
-  if (isTabletDevice) {
-    return <QuestionListView />;
-  } else {
-    return <QuestionCardView />;
-  }
+  // Keep the picker mounted if the device unfolds while it is open.
+  const canChooseLayout = wide && !isTestMode;
+  const showGrid = canChooseLayout && layout === "grid" && !pickerOpen;
+  return (
+    <>
+      <Header
+        layout={canChooseLayout ? layout : undefined}
+        showExamActions={
+          wide && isTestMode && testSessionStatus === "in-progress"
+        }
+      />
+      <View style={{ flex: 1, zIndex: 0 }}>
+        {isTestMode && testSessionStatus === "completed" ? (
+          <>
+            <ExamResultScreen />
+            <ExamReviewModal />
+          </>
+        ) : showGrid ? (
+          <QuestionListView />
+        ) : (
+          <QuestionCardView key={testSessionStatus} pickerOpen={pickerOpen} />
+        )}
+      </View>
+    </>
+  );
 });

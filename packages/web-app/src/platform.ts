@@ -146,6 +146,14 @@ export function registerWebPlatform(
         }
       });
 
+      // The website does not offer a native store rating action.
+      registrar.regEffect(
+        appIds.effects.ratingOpenStore,
+        (_, effectRuntime) => {
+          effectRuntime.dispatch([appIds.events.ratingStoreFinished, false]);
+        },
+      );
+
       registrar.regEffect(
         appIds.effects.uiConfirmClear,
         ({ language }, effectRuntime) => {

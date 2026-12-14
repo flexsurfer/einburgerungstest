@@ -87,7 +87,14 @@ export const FinishExamButton = memo(
           compact && styleSheet.finishButtonCompact,
         ]}
       >
-        <Text style={styleSheet.finishButtonText}>{t("finishExam")}</Text>
+        <Text
+          style={[
+            styleSheet.finishButtonText,
+            compact && { color: colors.textColor },
+          ]}
+        >
+          {t("finishExam")}
+        </Text>
       </TouchableOpacity>
     );
   },
@@ -139,28 +146,11 @@ export const ExamAnsweredProgress = memo(
   },
 );
 
-export const TabletExamControls = memo(() => {
-  const colors = useColors();
-  const { t } = useI18n("TabletExamControls");
-  const styleSheet = styles(colors);
-
-  return (
-    <View style={styleSheet.tabletBar}>
-      <View>
-        <Text style={styleSheet.tabletEyebrow}>{t("timeRemaining")}</Text>
-        <ExamTimer />
-      </View>
-      <ExamAnsweredProgress compact />
-      <FinishExamButton compact />
-    </View>
-  );
-});
-
 const styles = (colors: Colors) =>
   StyleSheet.create({
     timer: {
       minWidth: 100,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: 12,
       paddingVertical: 9,
       borderRadius: 14,
@@ -187,7 +177,7 @@ const styles = (colors: Colors) =>
       color: colors.errorColor,
     },
     finishButton: {
-      minHeight: 44,
+      minHeight: 48,
       marginHorizontal: 16,
       paddingHorizontal: 18,
       paddingVertical: 11,
@@ -197,7 +187,10 @@ const styles = (colors: Colors) =>
       justifyContent: "center",
     },
     finishButtonCompact: {
-      minWidth: 150,
+      flexShrink: 1,
+      backgroundColor: colors.surfaceColor,
+      borderColor: colors.borderColor,
+      borderWidth: 1,
       marginHorizontal: 0,
     },
     finishButtonText: {
@@ -215,12 +208,12 @@ const styles = (colors: Colors) =>
     },
     progressContainerCompact: {
       flex: 1,
-      marginHorizontal: 18,
+      marginHorizontal: 24,
       marginBottom: 0,
     },
     progressValue: {
       minWidth: 42,
-      color: colors.blueColor,
+      color: colors.textColor,
       fontSize: 12,
       lineHeight: 15,
       fontWeight: "800",
@@ -231,32 +224,12 @@ const styles = (colors: Colors) =>
       flex: 1,
       height: 7,
       borderRadius: 4,
-      backgroundColor: colors.surfaceSoftColor,
+      backgroundColor: colors.borderColor,
       overflow: "hidden",
     },
     progressFill: {
       height: "100%",
       borderRadius: 4,
       backgroundColor: colors.blueColor,
-    },
-    tabletBar: {
-      marginHorizontal: 20,
-      marginTop: 6,
-      padding: 14,
-      borderWidth: 1,
-      borderColor: colors.borderColor,
-      borderRadius: 16,
-      backgroundColor: colors.surfaceColor,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    tabletEyebrow: {
-      color: colors.textMutedColor,
-      fontSize: 9,
-      lineHeight: 12,
-      fontWeight: "800",
-      letterSpacing: 1,
-      marginBottom: 4,
     },
   });

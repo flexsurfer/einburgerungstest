@@ -253,6 +253,7 @@ export function ExamReviewScreen({ onClose }: { onClose: () => void }) {
                   {question.img && imageSize?.width && imageSize?.height && (
                     <View style={s.imageContainer}>
                       <Image
+                        resizeMethod="resize"
                         source={imageSource}
                         accessible
                         accessibilityLabel={
@@ -591,7 +592,12 @@ const styles = (colors: Colors) =>
       marginTop: 6,
     },
     imageContainer: { marginTop: 18, alignItems: "center" },
-    image: { width: "100%", maxHeight: 300, borderRadius: 8 },
+    image: {
+      width: "100%",
+      maxHeight: 300,
+      borderRadius: 8,
+      backgroundColor: "#FFFFFF",
+    },
     caption: {
       color: colors.textMutedColor,
       fontSize: 12,

@@ -1,16 +1,19 @@
 import { useState } from "react";
 import {
   Linking,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { appIds, useRuntime, useSubscription } from "@ebtest/shared/uklad";
 import { useI18n } from "../i18n";
 import { useColors } from "../theme";
 import { ChevronRight } from "./Icons";
 
 const ABOUT_LINKS = [
+  ...(Platform.OS === "android" ? [["rateApp", null] as const] : []),
   ["privacyPolicy", "https://www.ebtest.org/privacy-policy.html"],
   [
     "bamfCatalogue",
@@ -19,6 +22,11 @@ const ABOUT_LINKS = [
 ] as const;
 
 export function AboutLinks() {
+  const runtime = useRuntime();
+  const openingStore = useSubscription(
+    [appIds.subscriptions.ratingStoreOpening],
+    "AboutLinks",
+  );
   const { t, isRtl } = useI18n("AboutLinks");
   const colors = useColors();
   const [failedLink, setFailedLink] = useState<string | null>(null);
@@ -39,8 +47,13 @@ export function AboutLinks() {
           <TouchableOpacity
             key={label}
             accessibilityRole="link"
+            disabled={url === null && openingStore}
             onPress={() => {
               setFailedLink(null);
+              if (url === null) {
+                runtime.dispatch([appIds.events.ratingStoreRequested]);
+                return;
+              }
               void Linking.openURL(url).catch(() => setFailedLink(url));
             }}
             style={[

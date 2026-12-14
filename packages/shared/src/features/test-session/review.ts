@@ -1,10 +1,34 @@
 import type {
   AppContracts,
   Question,
+  TestSessionResult,
   TestSessionReviewFilter,
   TestSessionReviewItem,
   UserAnswers,
 } from "../../app/uklad/contracts.js";
+import { EINBUERGERUNGSTEST_RULES } from "./rules.js";
+
+export function selectTestResult(
+  questions: Question[],
+  answers: UserAnswers,
+): TestSessionResult {
+  const correct = questions.filter(
+    (question) => answers[question.globalIndex] === question.correct,
+  ).length;
+  const answered = questions.filter(
+    (question) => answers[question.globalIndex] !== undefined,
+  ).length;
+
+  return {
+    correct,
+    incorrect: answered - correct,
+    unanswered: Math.max(questions.length - answered, 0),
+    answered,
+    total: questions.length,
+    requiredCorrect: EINBUERGERUNGSTEST_RULES.passingCorrectAnswerCount,
+    passed: correct >= EINBUERGERUNGSTEST_RULES.passingCorrectAnswerCount,
+  };
+}
 
 export function selectReviewItems(
   questions: Question[],

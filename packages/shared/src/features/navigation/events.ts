@@ -12,6 +12,7 @@ import { generateTest } from "../test-session/generate.js";
 import { selectPracticeQuestions } from "../practice/selection.js";
 import { EINBUERGERUNGSTEST_RULES } from "../test-session/rules.js";
 import { navigationEffect } from "./route.js";
+import { openQuestions } from "./state.js";
 import { createExamAttemptState } from "../test-session/state.js";
 
 interface NavigationDraftState {
@@ -145,7 +146,7 @@ export const registerNavigationEvents: AppModule = (registrar) => {
                 ? route.category!
                 : null;
         draftState.navigationSelectedCategory = category;
-        draftState.navigationActiveScreen = "questions";
+        openQuestions(draftState);
         const cursorKey = activePracticeCursorKey(draftState);
         if (category === null) resumePracticePosition(draftState, cursorKey);
         else draftState.navigationCurrentQuestionIndex = 0;
@@ -212,8 +213,7 @@ export const registerNavigationEvents: AppModule = (registrar) => {
       draftState.navigationCurrentQuestionIndex = 0;
       if (category === null)
         syncPracticeGlobalIndex(draftState, 0, stateKeys.practiceGlobalIndex);
-      draftState[stateKeys.navigationQuestionPickerVisible] = false;
-      draftState[stateKeys.navigationActiveScreen] = "questions";
+      openQuestions(draftState);
       return [
         ...effects,
         navigationEffect(draftState),
@@ -228,8 +228,7 @@ export const registerNavigationEvents: AppModule = (registrar) => {
     draftState[stateKeys.navigationIsLearnMode] = true;
     draftState[stateKeys.uiShowAnswers] = true;
     resumePracticePosition(draftState, stateKeys.practiceLearnGlobalIndex);
-    draftState[stateKeys.navigationQuestionPickerVisible] = false;
-    draftState[stateKeys.navigationActiveScreen] = "questions";
+    openQuestions(draftState);
     return [
       ...effects,
       navigationEffect(draftState),
@@ -271,8 +270,7 @@ export const registerNavigationEvents: AppModule = (registrar) => {
       draftState[stateKeys.navigationIsLearnMode] = false;
       draftState[stateKeys.uiShowAnswers] = false;
       resumePracticePosition(draftState, stateKeys.practiceGlobalIndex);
-      draftState[stateKeys.navigationActiveScreen] = "questions";
-      draftState[stateKeys.navigationQuestionPickerVisible] = false;
+      openQuestions(draftState);
       return [...effects, navigationEffect(draftState)];
     },
   );
@@ -303,6 +301,18 @@ export const registerNavigationEvents: AppModule = (registrar) => {
       draftState[stateKeys.navigationCurrentQuestionIndex] || 0;
     return selectQuestionIndex(draftState, Math.max(currentIndex - 1, 0));
   });
+
+  registrar.regEvent(
+    appIds.events.navigationQuestionLayoutSelected,
+    ({ draftState }, layout) => {
+      if (
+        draftState.navigationActiveScreen !== "questions" ||
+        draftState.navigationSelectedCategory === "test"
+      )
+        return;
+      draftState.navigationQuestionLayout = layout;
+    },
+  );
 
   registrar.regEvent(
     appIds.events.navigationQuestionPickerShown,

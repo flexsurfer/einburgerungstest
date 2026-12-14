@@ -18,6 +18,7 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 export type DataKind = "questions";
 export type CategorySelection = string | null;
 export type NavigationScreen = "settings" | "home" | "questions";
+export type QuestionLayout = "card" | "grid";
 export interface NavigationRoute {
   screen:
     | "home"
@@ -33,6 +34,9 @@ export interface NavigationRoute {
   language?: AppLanguage;
 }
 export type AppError = string | null;
+
+/** Missing on the first launch of a version that supports rating requests. */
+export type RatingHistory = null | "waiting" | { remindAt: number } | "done";
 
 export const FEDERAL_LANDS = [
   "Baden-Württemberg",
@@ -182,6 +186,10 @@ export interface AppContracts extends UkladContracts {
     [stateKeys.preferencesTheme]: Theme;
     [stateKeys.preferencesUseSystemTheme]: boolean;
 
+    [stateKeys.ratingHistory]: RatingHistory;
+    [stateKeys.ratingPromptVisible]: boolean;
+    [stateKeys.ratingStoreOpening]: boolean;
+
     [stateKeys.questionsItems]: Question[];
     [stateKeys.questionsCategories]: CategoryGroup[];
     [stateKeys.questionsLoading]: boolean;
@@ -197,6 +205,7 @@ export interface AppContracts extends UkladContracts {
     [stateKeys.testSessionQuestions]: Question[];
     [stateKeys.testSessionAnswers]: UserAnswers;
     [stateKeys.testSessionUsedQuestions]: TestUsedQuestions;
+    [stateKeys.testSessionPassedCount]: number;
     [stateKeys.testSessionStatus]: TestSessionStatus;
     [stateKeys.testSessionEndsAt]: number | null;
     [stateKeys.testSessionFinishReason]: TestSessionFinishReason | null;
@@ -206,6 +215,7 @@ export interface AppContracts extends UkladContracts {
 
     [stateKeys.navigationSelectedCategory]: CategorySelection;
     [stateKeys.navigationCurrentQuestionIndex]: number;
+    [stateKeys.navigationQuestionLayout]: QuestionLayout;
     [stateKeys.navigationQuestionPickerVisible]: boolean;
     [stateKeys.navigationExamSetupVisible]: boolean;
     [stateKeys.navigationActiveScreen]: NavigationScreen;
@@ -233,6 +243,11 @@ export interface AppContracts extends UkladContracts {
     [appIds.events.preferencesThemeToggled]: [];
     [appIds.events.uiScrollToTop]: [behavior?: ScrollMode];
     [appIds.events.uiBodyOverflowSet]: [value: string];
+
+    [appIds.events.ratingHomeShown]: [];
+    [appIds.events.ratingPromptDismissed]: [];
+    [appIds.events.ratingStoreRequested]: [];
+    [appIds.events.ratingStoreFinished]: [opened: boolean];
 
     [appIds.events.questionsFetchRequested]: [];
     [appIds.events.questionsFetchSucceeded]: [questions: QuestionInput[]];
@@ -274,6 +289,7 @@ export interface AppContracts extends UkladContracts {
     [appIds.events.navigationNext]: [];
     [appIds.events.navigationPrevious]: [];
     [appIds.events.navigationQuestionPickerShown]: [show: boolean];
+    [appIds.events.navigationQuestionLayoutSelected]: [layout: QuestionLayout];
   };
 
   readonly effects: {
@@ -290,6 +306,7 @@ export interface AppContracts extends UkladContracts {
     [appIds.effects.dataLoadLocal]: { dataType: DataKind };
     [appIds.effects.uiScrollToTop]: { behavior?: ScrollMode };
     [appIds.effects.uiConfirmClear]: { language: AppLanguage };
+    [appIds.effects.ratingOpenStore]: { language: AppLanguage };
     [appIds.effects.uiSetBodyTheme]: { theme: Theme };
     [appIds.effects.uiSetBodyOverflow]: { value: string };
   };
@@ -302,6 +319,8 @@ export interface AppContracts extends UkladContracts {
 
   readonly subscriptions: {
     [appIds.subscriptions.uiShowAnswers]: { params: []; result: boolean };
+    [appIds.subscriptions.ratingPromptVisible]: { params: []; result: boolean };
+    [appIds.subscriptions.ratingStoreOpening]: { params: []; result: boolean };
 
     [appIds.subscriptions.navigationSelectedCategory]: {
       params: [];
@@ -310,6 +329,10 @@ export interface AppContracts extends UkladContracts {
     [appIds.subscriptions.navigationCurrentQuestionIndex]: {
       params: [];
       result: number;
+    };
+    [appIds.subscriptions.navigationQuestionLayout]: {
+      params: [];
+      result: QuestionLayout;
     };
     [appIds.subscriptions.navigationQuestionPickerVisible]: {
       params: [];

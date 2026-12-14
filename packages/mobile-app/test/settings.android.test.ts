@@ -191,7 +191,23 @@ it("shows links only on About, offers a failed address and returns to settings o
   const { container, press, dialog, harness, back } = setup();
   expect(container.querySelector('[role="link"]')).toBeNull();
   await press("About this app");
-  expect(dialog()!.querySelectorAll('[role="link"]')).toHaveLength(2);
+  expect(
+    Array.from(
+      dialog()!.querySelectorAll('[role="link"]'),
+      (node) => node.textContent,
+    ),
+  ).toEqual([
+    "Rate the app",
+    "Privacy policy",
+    "BAMF question catalogue (PDF)",
+  ]);
+  vi.mocked(Linking.openURL).mockResolvedValueOnce(undefined);
+  await press("Rate the app");
+  expect(Linking.openURL).toHaveBeenCalledWith(
+    "market://details?id=org.ebtest",
+  );
+  await harness.flush();
+  expect(harness.getState().ratingHistory).toBe("done");
   vi.mocked(Linking.openURL).mockRejectedValueOnce(new Error("No browser"));
   await press("Privacy policy");
   expect(dialog()!.textContent).toContain(

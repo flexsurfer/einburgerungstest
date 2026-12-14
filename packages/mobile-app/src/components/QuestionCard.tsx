@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Image,
-  Dimensions,
+  useWindowDimensions,
   ScrollView,
   StyleSheet,
 } from "react-native";
@@ -14,10 +14,11 @@ import { AnswerList } from "./AnswerList";
 import { Question } from "../types";
 import { useMobileImages } from "../assets";
 import { categoryDisplayName, useI18n } from "../i18n";
+import { TABLET_BREAKPOINT } from "../layout";
 
 interface QuestionCardProps {
   question: Question;
-  isTablet?: boolean;
+  listIndex?: number;
   numColumns?: number;
   screenWidth?: number;
   gap?: number;
@@ -27,7 +28,7 @@ interface QuestionCardProps {
 export const QuestionCard = memo<QuestionCardProps>(
   ({
     question,
-    isTablet = false,
+    listIndex,
     numColumns = 1,
     screenWidth: propScreenWidth,
     gap = 0,
@@ -36,17 +37,20 @@ export const QuestionCard = memo<QuestionCardProps>(
     const images = useMobileImages();
     const uri = question.img?.url ?? undefined;
 
-    // Calculate card width based on screen size and number of columns
-    const screenWidth = propScreenWidth || Dimensions.get("window").width;
-    const horizontalPadding = isTablet ? 40 : 32;
+    const inGrid = !scrollable;
+    const dimensions = useWindowDimensions();
+    const screenWidth = propScreenWidth ?? dimensions.width;
+    const horizontalPadding = inGrid ? 40 : 32;
 
-    const cardWidth = isTablet
+    const cardWidth = inGrid
       ? (screenWidth - horizontalPadding - gap * (numColumns - 1)) / numColumns
       : screenWidth - horizontalPadding;
 
-    const imageWidth = cardWidth - (isTablet ? 32 : 40); // Account for card padding
-
     const imageSize = uri ? Image.resolveAssetSource(images[uri]) : undefined;
+    const wideCard = scrollable && screenWidth >= TABLET_BREAKPOINT;
+    const sideBySide = wideCard && dimensions.fontScale <= 1.2 && !!imageSize;
+    const contentWidth = cardWidth - (inGrid ? 32 : 40);
+    const imageWidth = sideBySide ? (contentWidth - 20) / 2 : contentWidth;
     const height =
       imageSize?.width && imageSize?.height
         ? imageWidth / (imageSize.width / imageSize.height)
@@ -61,7 +65,7 @@ export const QuestionCard = memo<QuestionCardProps>(
     const translation =
       isLearnMode && language !== "de" ? question[language] : undefined;
     const explanation = translation?.explanation || question.explanation;
-    const styleSheet = styles(colors, isTablet);
+    const styleSheet = styles(colors, inGrid, wideCard);
 
     const metadata = (
       <View
@@ -86,19 +90,40 @@ export const QuestionCard = memo<QuestionCardProps>(
           scrollable && styleSheet.stickyHeader,
         ]}
       >
-        <Text style={styleSheet.questionText}>{question.question}</Text>
+        <Text
+          accessibilityRole="header"
+          accessibilityLanguage="de"
+          style={styleSheet.questionText}
+        >
+          {question.question}
+        </Text>
         {translation?.question ? (
           <Text style={styleSheet.translationText}>{translation.question}</Text>
         ) : null}
       </View>
     );
     const body = (
-      <View style={scrollable && styleSheet.cardBottom}>
+      <View
+        style={[
+          scrollable && styleSheet.cardBottom,
+          sideBySide && styleSheet.illustrated,
+        ]}
+      >
         {height && uri && question.img && (
-          <View style={styleSheet.questionImageContainer}>
+          <View
+            style={[
+              styleSheet.questionImageContainer,
+              sideBySide && { width: imageWidth, marginBottom: 0 },
+            ]}
+          >
             <Image
+              accessible={!question.img.text}
+              accessibilityLabel={t("questionImage", {
+                number: question.globalIndex,
+              })}
+              resizeMethod="resize"
               source={images[uri]}
-              style={{ width: imageWidth, height, borderRadius: 8 }}
+              style={[styleSheet.image, { width: imageWidth, height }]}
               resizeMode="contain"
             />
             {question.img.text && (
@@ -108,10 +133,13 @@ export const QuestionCard = memo<QuestionCardProps>(
             )}
           </View>
         )}
-        <AnswerList
-          question={question}
-          translatedAnswers={translation?.answers}
-        />
+        <View style={sideBySide && styleSheet.answerColumn}>
+          <AnswerList
+            question={question}
+            listIndex={listIndex}
+            translatedAnswers={translation?.answers}
+          />
+        </View>
       </View>
     );
     const explanationContent =
@@ -123,11 +151,19 @@ export const QuestionCard = memo<QuestionCardProps>(
       ) : null;
 
     if (scrollable) {
+      const centered = wideCard && dimensions.height >= 720;
       return (
         <ScrollView
-          style={styleSheet.scrollContainer}
-          contentContainerStyle={styleSheet.scrollContent}
-          stickyHeaderIndices={[1]}
+          style={centered ? styleSheet.wideScroll : styleSheet.scrollContainer}
+          contentContainerStyle={[
+            styleSheet.scrollContent,
+            centered && styleSheet.wideContent,
+          ]}
+          stickyHeaderIndices={
+            dimensions.fontScale > 1.2 || dimensions.height < 630
+              ? undefined
+              : [1]
+          }
         >
           {metadata}
           {header}
@@ -138,7 +174,7 @@ export const QuestionCard = memo<QuestionCardProps>(
     }
 
     return (
-      <View style={[styleSheet.container, isTablet && { width: cardWidth }]}>
+      <View style={[styleSheet.container, inGrid && { width: cardWidth }]}>
         <View style={styleSheet.questionCard}>
           {metadata}
           {header}
@@ -150,10 +186,19 @@ export const QuestionCard = memo<QuestionCardProps>(
   },
 );
 
-const styles = (colors: Colors, isTablet = false) =>
-  StyleSheet.create({
+const styles = (colors: Colors, inGrid: boolean, wideCard: boolean) => {
+  // The sticky question splits the card into three adjacent surfaces.
+  const edge = wideCard ? 1 : 0;
+  const panel = {
+    backgroundColor: wideCard ? colors.surfaceColor : colors.bgColor,
+    paddingHorizontal: 20 - edge,
+    borderColor: colors.borderColor,
+    borderLeftWidth: edge,
+    borderRightWidth: edge,
+  };
+  return StyleSheet.create({
     container: {
-      marginVertical: isTablet ? 0 : 14,
+      marginVertical: inGrid ? 0 : 14,
     },
     questionCard: {
       backgroundColor: colors.bgColor,
@@ -165,11 +210,11 @@ const styles = (colors: Colors, isTablet = false) =>
       shadowOpacity: 0.08,
       shadowRadius: 12,
       elevation: 5,
-      padding: isTablet ? 16 : 20,
+      padding: inGrid ? 16 : 20,
       paddingTop: 8,
       position: "relative",
       flexDirection: "column",
-      minHeight: isTablet ? 240 : 200,
+      minHeight: inGrid ? 240 : 200,
     },
     questionMetaRow: {
       flexDirection: "row",
@@ -194,9 +239,27 @@ const styles = (colors: Colors, isTablet = false) =>
     },
     questionHeader: {
       flexDirection: "column",
-      marginBottom: isTablet ? 16 : 20,
+      marginBottom: inGrid ? 16 : 20,
     },
     scrollContainer: {
+      flex: 1,
+    },
+    wideScroll: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    // Reserve room for the clear-answer action so navigation stays in place
+    // through ordinary questions. Longer cards can use the whole viewport.
+    wideContent: {
+      minHeight: 472,
+      justifyContent: "center",
+    },
+    illustrated: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 20,
+    },
+    answerColumn: {
       flex: 1,
     },
     scrollContent: {
@@ -204,25 +267,24 @@ const styles = (colors: Colors, isTablet = false) =>
       paddingVertical: 14,
     },
     cardTop: {
-      backgroundColor: colors.bgColor,
+      ...panel,
+      borderTopWidth: edge,
       borderTopLeftRadius: 12,
       borderTopRightRadius: 12,
-      paddingHorizontal: 20,
       paddingTop: 8,
       marginBottom: 0,
     },
     stickyHeader: {
-      backgroundColor: colors.bgColor,
-      paddingHorizontal: 20,
+      ...panel,
       paddingTop: 4,
       paddingBottom: 16,
       marginBottom: 0,
     },
     cardBottom: {
-      backgroundColor: colors.bgColor,
+      ...panel,
+      borderBottomWidth: edge,
       borderBottomLeftRadius: 12,
       borderBottomRightRadius: 12,
-      paddingHorizontal: 20,
       paddingBottom: 20,
     },
     questionText: {
@@ -232,13 +294,13 @@ const styles = (colors: Colors, isTablet = false) =>
       lineHeight: 26,
     },
     translationText: {
-      fontSize: isTablet ? 15 : 13,
-      lineHeight: isTablet ? 23 : 19,
+      fontSize: inGrid ? 15 : 13,
+      lineHeight: inGrid ? 23 : 19,
       color: colors.textMutedColor,
       marginTop: 6,
     },
     explanation: {
-      paddingHorizontal: isTablet ? 16 : 20,
+      paddingHorizontal: inGrid ? 16 : 20,
       paddingTop: 16,
       paddingBottom: 8,
     },
@@ -253,19 +315,22 @@ const styles = (colors: Colors, isTablet = false) =>
       lineHeight: 22,
       color: colors.textColor,
     },
+    // The catalogue includes transparent images with black lettering.
+    image: { backgroundColor: "#FFFFFF", borderRadius: 8 },
     questionImageContainer: {
       alignItems: "center",
-      marginBottom: isTablet ? 16 : 20,
+      marginBottom: inGrid ? 16 : 20,
     },
     questionImageText: {
-      fontSize: isTablet ? 13 : 14,
+      fontSize: inGrid ? 13 : 14,
       color: colors.textColor,
       marginTop: 8,
       textAlign: "center",
       fontStyle: "italic",
-      lineHeight: isTablet ? 18 : 20,
+      lineHeight: inGrid ? 18 : 20,
     },
     questionCategory: {
       fontWeight: "400",
     },
   });
+};

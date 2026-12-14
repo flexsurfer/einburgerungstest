@@ -3,6 +3,7 @@ import { registerNavigationModule } from "../../features/navigation/module.js";
 import { registerPreferencesModule } from "../../features/preferences/module.js";
 import { registerPracticeModule } from "../../features/practice/module.js";
 import { registerQuestionsModule } from "../../features/questions/module.js";
+import { registerRatingModule } from "../../features/rating/module.js";
 import { registerTestSessionModule } from "../../features/test-session/module.js";
 import { registerUiModule } from "../../features/ui/module.js";
 import { registerAppModules, type AppModule } from "./register.js";
@@ -13,6 +14,7 @@ export const sharedAppModules: readonly AppModule[] = [
   registerUiModule,
   registerPreferencesModule,
   registerQuestionsModule,
+  registerRatingModule,
   registerTestSessionModule,
   registerPracticeModule,
   registerNavigationModule,

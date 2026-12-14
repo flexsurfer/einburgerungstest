@@ -3,6 +3,7 @@ import {
   Animated,
   Button,
   Easing,
+  Platform,
   StatusBar,
   StyleSheet,
   Text,
@@ -25,13 +26,14 @@ import type { MobileApp, MobileHydrationResult } from "./bootstrap";
 import { MobileImagesProvider, type MobileImages } from "./assets";
 import { useColors, type Colors } from "./theme";
 import { QuestionView } from "./components/QuestionView";
-import { Header } from "./components/Header";
 import { HomeScreen } from "./components/HomeScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { OnboardingScreen } from "./components/OnboardingScreen";
+import { RatingPrompt } from "./components/RatingPrompt";
 import { AppBackground } from "./components/AppBackground";
 import { useI18n } from "./i18n";
 import { watchMobileBack } from "./hardware-back";
+import { usePreparedScreens } from "./hooks/usePreparedScreens";
 
 export interface AppProps {
   app: MobileApp;
@@ -65,6 +67,14 @@ export function AppContent({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const screenProgress = useAnimatedValue(SCREEN_POSITION[activeScreen]);
+  const [settledScreen, setSettledScreen] = useState(activeScreen);
+  const prepared = usePreparedScreens(
+    activeScreen,
+    interactive &&
+      questionsLoaded &&
+      selectedLand !== null &&
+      settledScreen === "home",
+  );
 
   const canGoBack =
     interactive &&
@@ -81,16 +91,18 @@ export function AppContent({
       duration: 520,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
-    }).start();
+    }).start(({ finished }) => {
+      if (finished) setSettledScreen(activeScreen);
+    });
+    return () => screenProgress.stopAnimation();
   }, [activeScreen, screenProgress]);
 
   const styleSheet = styles(themeColors, insets);
-  if (!questionsLoaded) return null;
+  if (!interactive || !questionsLoaded) return <AppBackground />;
 
   if (selectedLand === null) {
     return (
       <View
-        pointerEvents={interactive ? "auto" : "none"}
         style={[styleSheet.appContainer, { direction: isRtl ? "rtl" : "ltr" }]}
       >
         <StatusBar animated />
@@ -107,7 +119,6 @@ export function AppContent({
 
   return (
     <View
-      pointerEvents={interactive ? "auto" : "none"}
       style={[styleSheet.appContainer, { direction: isRtl ? "rtl" : "ltr" }]}
     >
       <StatusBar animated />
@@ -126,7 +137,7 @@ export function AppContent({
           pointerEvents={activeScreen === "settings" ? "auto" : "none"}
           style={[styleSheet.screen, styleSheet.settingsScreen, { height }]}
         >
-          <SettingsScreen />
+          {prepared.settings && <SettingsScreen />}
         </View>
         <View
           accessibilityElementsHidden={activeScreen !== "home"}
@@ -146,12 +157,12 @@ export function AppContent({
           pointerEvents={activeScreen === "questions" ? "auto" : "none"}
           style={[styleSheet.screen, styleSheet.practiceScreen, { height }]}
         >
-          <Header style={{ zIndex: 1 }} />
-          <View style={{ flex: 1, zIndex: 0 }}>
-            <QuestionView />
-          </View>
+          {prepared.questions && <QuestionView />}
         </View>
       </Animated.View>
+      {Platform.OS === "android" &&
+        activeScreen === "home" &&
+        settledScreen === "home" && <RatingPrompt />}
     </View>
   );
 }

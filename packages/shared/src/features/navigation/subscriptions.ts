@@ -12,6 +12,10 @@ export const registerNavigationSubscriptions: AppModule = (registrar) => {
     stateKeys.navigationCurrentQuestionIndex,
   );
   registrar.regRootSub(
+    appIds.subscriptions.navigationQuestionLayout,
+    stateKeys.navigationQuestionLayout,
+  );
+  registrar.regRootSub(
     appIds.subscriptions.navigationQuestionPickerVisible,
     stateKeys.navigationQuestionPickerVisible,
   );

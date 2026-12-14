@@ -74,11 +74,21 @@ describe("About the app", () => {
     (language) => {
       expect(translate(language, "independentApp")).toContain("BAMF");
       expect(translate(language, "bamfCatalogue")).toContain("PDF");
+      expect(translate(language, "ratingStory")).toContain("Einbürgerungstest");
+      expect(translate(language, "ratingThanks")).toContain("Google Play");
+      expect(translate(language, "ratingAuthor")).toBeTruthy();
       for (const key of [
         "aboutApp",
         "privacyPolicy",
         "onDeviceData",
         "linkUnavailable",
+        "ratingTitle",
+        "ratingStory",
+        "ratingThanks",
+        "ratingWish",
+        "rateApp",
+        "ratingLater",
+        "ratingUnavailable",
       ] as const) {
         expect(translate(language, key).length).toBeGreaterThan(0);
         if (language !== "en")

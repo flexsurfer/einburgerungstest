@@ -1,7 +1,6 @@
 import type { AppModule } from "../../app/uklad/register.js";
 import { appIds, stateKeys } from "../../app/uklad/catalog.js";
-import { EINBUERGERUNGSTEST_RULES } from "./rules.js";
-import { selectReviewItems } from "./review.js";
+import { selectReviewItems, selectTestResult } from "./review.js";
 
 export const registerTestSessionSubscriptions: AppModule = (registrar) => {
   registrar.regRootSub(
@@ -83,23 +82,6 @@ export const registerTestSessionSubscriptions: AppModule = (registrar) => {
       [appIds.subscriptions.testSessionQuestions],
       [appIds.subscriptions.testSessionAnswers],
     ],
-    ([questions, answers]) => {
-      const correct = questions.filter(
-        (question) => answers[question.globalIndex] === question.correct,
-      ).length;
-      const answered = questions.filter(
-        (question) => answers[question.globalIndex] !== undefined,
-      ).length;
-
-      return {
-        correct,
-        incorrect: answered - correct,
-        unanswered: Math.max(questions.length - answered, 0),
-        answered,
-        total: questions.length,
-        requiredCorrect: EINBUERGERUNGSTEST_RULES.passingCorrectAnswerCount,
-        passed: correct >= EINBUERGERUNGSTEST_RULES.passingCorrectAnswerCount,
-      };
-    },
+    ([questions, answers]) => selectTestResult(questions, answers),
   );
 };

@@ -212,6 +212,17 @@ export const RestartIcon = ({ color, size = 18 }: IconProps) => (
   </Svg>
 );
 
+export const CardIcon = ({ color, size = 21 }: IconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7.5 9.5h9M7.5 14.5h6"
+      stroke={color}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
 export const GridIcon = ({ color, size = 17 }: IconProps) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path

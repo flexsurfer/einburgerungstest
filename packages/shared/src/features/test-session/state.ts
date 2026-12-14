@@ -23,5 +23,6 @@ export function createTestSessionState() {
   return {
     ...createExamAttemptState(),
     [stateKeys.testSessionUsedQuestions]: {} as TestUsedQuestions,
+    [stateKeys.testSessionPassedCount]: 0,
   };
 }

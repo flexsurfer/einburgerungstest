@@ -1,6 +1,6 @@
 # Dependency maintenance
 
-Dependency audit updated on 11 December 2026. Install with Node 26.13.1 LTS and pnpm 12.21.0
+Dependency audit updated on 14 December 2026. Install with Node 26.13.1 LTS and pnpm 12.21.0
 using the committed `.nvmrc`, `packageManager`, workspace policy, and lockfile.
 Node 24 LTS from 24.22.3 is also supported across the public packages and hosts.
 Dependabot's updater currently runs 24.22.3 independently of our CI setup and
@@ -12,12 +12,12 @@ matrix aligned with security releases; local and EAS defaults remain Node 26.
 
 - TypeScript 6.0.3 is the newest compiler supported by typescript-eslint's
   `>=4.8.4 <6.1.0` peer range. Upgrade to TypeScript 7 when the parser supports it.
-- Expo SDK 58.1.2 selects React/React DOM 19.3.0, React Native 0.88.2,
+- Expo SDK 58.1.3 selects React/React DOM 19.3.0, React Native 0.88.2,
   AsyncStorage 2.2.0, SVG 15.16.0, and its matching Expo modules. Keep public and
   website React aligned with the native renderer. `expo install --check` and
   `expo-doctor` must pass after changes.
-- Babel 7.29.13 core and 7.29.14 runtime are the latest compatible Babel 7
-  patches. Expo's preset still depends on Babel 7; Babel 8 is not a drop-in update.
+- The Expo host uses Babel 7.29.13 core and 7.29.17 runtime with
+  babel-preset-expo 58.0.30. Expo's preset still depends on Babel 7.
 - Android Gradle, AGP, Kotlin, NDK, and SDK settings come from Expo's template.
   Upgrade them with Expo. The host pins patched JDK 17 and verifies Gradle's
   official distribution SHA-256 after every native regeneration.

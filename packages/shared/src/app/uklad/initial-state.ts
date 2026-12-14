@@ -3,6 +3,7 @@ import { createNavigationState } from "../../features/navigation/state.js";
 import { createPreferencesState } from "../../features/preferences/state.js";
 import { createPracticeState } from "../../features/practice/state.js";
 import { createQuestionsState } from "../../features/questions/state.js";
+import { createRatingState } from "../../features/rating/state.js";
 import { createTestSessionState } from "../../features/test-session/state.js";
 import { createUiState } from "../../features/ui/state.js";
 
@@ -19,6 +20,7 @@ export function createAppState(
     ...createUiState(),
     ...createPreferencesState(options.initialLanguage),
     ...createQuestionsState(options.initialQuestions),
+    ...createRatingState(),
     ...createPracticeState(),
     ...createTestSessionState(),
     ...createNavigationState(),

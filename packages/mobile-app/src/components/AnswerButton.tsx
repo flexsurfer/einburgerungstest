@@ -35,87 +35,71 @@ export const AnswerButton = memo<AnswerButtonProps>(
     revealCorrectAnswer = false,
   }) => {
     const { t } = useI18n("AnswerButton");
-    const handlePress = () => {
-      if (!disabled) {
-        onClick(index);
-      }
-    };
-
-    const getButtonStyle = () => {
-      if (isExamMode) {
-        return isSelected
-          ? styles(themeColors).selectedButton
-          : styles(themeColors).defaultButton;
-      } else if (showAnswers || revealCorrectAnswer) {
-        if (isCorrect) return styles(themeColors).correctButton;
-        if (mistakeCount > 0) return styles(themeColors).mistakeButton;
-      } else if (userAnswer !== undefined) {
-        if (isSelected && !isCorrect) {
-          return styles(themeColors).incorrectButton;
-        } else if (isCorrect) {
-          return styles(themeColors).correctButton;
-        } else if (mistakeCount > 0) {
-          return styles(themeColors).mistakeButton;
-        }
-      } else if (mistakeCount > 0) {
-        return styles(themeColors).mistakeButton;
-      }
-      return styles(themeColors).defaultButton;
-    };
-
-    const getTextStyle = () => {
-      if (isExamMode) {
-        return isSelected
-          ? styles(themeColors).selectedText
-          : styles(themeColors).defaultText;
-      } else if (showAnswers || revealCorrectAnswer) {
-        if (isCorrect) return styles(themeColors).correctText;
-        if (mistakeCount > 0) return styles(themeColors).mistakeText;
-      } else if (userAnswer !== undefined) {
-        if (isSelected && !isCorrect) {
-          return styles(themeColors).incorrectText;
-        } else if (isCorrect) {
-          return styles(themeColors).correctText;
-        } else if (mistakeCount > 0) {
-          return styles(themeColors).mistakeText;
-        }
-      } else if (mistakeCount > 0) {
-        return styles(themeColors).mistakeText;
-      }
-      return styles(themeColors).defaultText;
-    };
-
-    const themeColors = useColors() as Colors;
+    const sheet = styles(useColors());
+    const revealed =
+      !isExamMode &&
+      (showAnswers || revealCorrectAnswer || userAnswer !== undefined);
+    const correct = revealed && isCorrect;
+    const incorrect = revealed && isSelected && !isCorrect;
+    const showMistake = !isExamMode && mistakeCount > 0;
+    const negative = !correct && (incorrect || showMistake);
+    const selected = isExamMode && isSelected;
+    const result = correct
+      ? t(isSelected ? "yourCorrectAnswer" : "correctAnswer")
+      : incorrect
+        ? t("yourIncorrectAnswer")
+        : undefined;
+    const mistakes = showMistake
+      ? `${mistakeCount} ${t(mistakeCount === 1 ? "mistake" : "mistakesPlural", { count: mistakeCount })}`
+      : undefined;
 
     return (
       <TouchableOpacity
-        style={[styles(themeColors).answerButton, getButtonStyle()]}
-        onPress={handlePress}
+        style={[
+          sheet.answerButton,
+          sheet.defaultButton,
+          selected && sheet.selectedButton,
+          correct && sheet.correctButton,
+          negative && sheet.incorrectButton,
+        ]}
+        onPress={() => onClick(index)}
         activeOpacity={0.7}
         disabled={disabled}
         accessibilityRole="button"
+        accessibilityLabel={[answer, translation, result, mistakes]
+          .filter(Boolean)
+          .join("\n")}
+        accessibilityLiveRegion={isSelected && revealed ? "polite" : "none"}
         accessibilityState={{ disabled, selected: isSelected }}
       >
-        <View style={styles(themeColors).answerContent}>
-          <Text style={[styles(themeColors).answerText, getTextStyle()]}>
+        <View style={sheet.answerContent}>
+          <Text
+            accessibilityLanguage="de"
+            style={[
+              sheet.answerText,
+              selected && sheet.selectedText,
+              correct && sheet.correctText,
+              negative && sheet.incorrectText,
+            ]}
+          >
             {answer}
           </Text>
           {translation ? (
-            <Text style={styles(themeColors).translationText}>
-              {translation}
-            </Text>
+            <Text style={sheet.translationText}>{translation}</Text>
           ) : null}
+          {mistakes && <Text style={sheet.mistakeCountText}>{mistakes}</Text>}
         </View>
-        {mistakeCount > 0 ? (
-          <View style={styles(themeColors).mistakeCount}>
-            <Text style={styles(themeColors).mistakeCountText}>
-              {mistakeCount}{" "}
-              {t(mistakeCount === 1 ? "mistake" : "mistakesPlural", {
-                count: mistakeCount,
-              })}
-            </Text>
-          </View>
-        ) : null}
+        {result && (
+          <Text
+            accessible={false}
+            style={[
+              sheet.symbol,
+              correct ? sheet.correctText : sheet.incorrectText,
+            ]}
+          >
+            {correct ? "✓" : "×"}
+          </Text>
+        )}
       </TouchableOpacity>
     );
   },
@@ -124,6 +108,7 @@ export const AnswerButton = memo<AnswerButtonProps>(
 const styles = (colors: Colors) =>
   StyleSheet.create({
     answerButton: {
+      minHeight: 48,
       paddingHorizontal: 16,
       paddingVertical: 12,
       borderRadius: 8,
@@ -153,7 +138,7 @@ const styles = (colors: Colors) =>
     defaultButton: {
       backgroundColor: colors.bgColor,
     },
-    defaultText: {},
+
     selectedButton: {
       backgroundColor: colors.surfaceSoftColor,
       borderColor: colors.textMutedColor,
@@ -177,22 +162,11 @@ const styles = (colors: Colors) =>
     incorrectText: {
       color: colors.errorColor,
     },
-    mistakeButton: {
-      backgroundColor: colors.errorLight,
-      borderColor: colors.errorColor,
-    },
-    mistakeText: {
-      color: colors.errorColor,
-    },
-    mistakeCount: {
-      backgroundColor: colors.errorLight,
-      borderRadius: 999,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-    },
+    symbol: { fontSize: 20, fontWeight: "700" },
     mistakeCountText: {
+      marginTop: 4,
       color: colors.textMutedColor,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "500",
     },
   });

@@ -4,6 +4,8 @@ import {
   HOME_IMAGE_ASPECT_RATIO,
   MAP_ASPECT_RATIO,
   tabletMapWidth,
+  questionColumns,
+  questionRow,
 } from "../src/layout";
 
 describe("responsive mobile layout", () => {
@@ -42,5 +44,29 @@ describe("responsive mobile layout", () => {
   it("fits the map inside a constrained tablet panel", () => {
     expect(tabletMapWidth(300, 1024)).toBe(300);
     expect(tabletMapWidth(0, 1024)).toBe(0);
+  });
+});
+
+describe("restoring a question after resizing", () => {
+  it.each([600, 720, 921, 1300, 2048])(
+    "keeps the cursor in the visible row at %i dp",
+    (width) => {
+      const columns = questionColumns(width);
+      expect(columns).toBeGreaterThanOrEqual(2);
+      expect(columns).toBeLessThanOrEqual(6);
+      for (const count of [1, 10, 33, 310]) {
+        for (const index of [0, Math.floor(count / 2), count - 1]) {
+          const first = questionRow(index, count, columns) * columns;
+          expect(first).toBeLessThanOrEqual(index);
+          expect(first + columns).toBeGreaterThan(index);
+        }
+      }
+    },
+  );
+
+  it("bounds the initial row after a filter shrinks", () => {
+    expect(questionRow(308, 10, 3)).toBe(3);
+    expect(questionRow(-1, 10, 2)).toBe(0);
+    expect(questionRow(0, 0, 2)).toBe(0);
   });
 });

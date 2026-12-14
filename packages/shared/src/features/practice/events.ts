@@ -1,7 +1,24 @@
 import type { AppModule } from "../../app/uklad/register.js";
 import { appIds, stateKeys } from "../../app/uklad/catalog.js";
+import type { AppContracts } from "../../app/uklad/contracts.js";
 import { migrateLegacyPracticeMistakes } from "./migration.js";
 import { navigationEffect } from "../navigation/route.js";
+import { selectPracticeQuestions } from "./selection.js";
+
+// Grid actions can remove a different question. Use the displayed order
+// before removal, which can differ from the order bookmarks were added.
+function adjustCursorBeforeRemoval(
+  state: AppContracts["state"],
+  globalIndex: number,
+) {
+  const current = state.navigationCurrentQuestionIndex;
+  if (current === 0) return;
+  const removed = selectPracticeQuestions(state).findIndex(
+    (question) => question.globalIndex === globalIndex,
+  );
+  if (removed >= 0 && removed <= current)
+    state.navigationCurrentQuestionIndex = current - 1;
+}
 
 export const registerPracticeEvents: AppModule = (registrar) => {
   registrar.regEvent(
@@ -38,17 +55,14 @@ export const registerPracticeEvents: AppModule = (registrar) => {
   registrar.regEvent(
     appIds.events.practiceMistakeRemoved,
     ({ draftState }, questionIndex) => {
+      const reviewing = draftState.navigationSelectedCategory === "wrong";
+      if (reviewing) adjustCursorBeforeRemoval(draftState, questionIndex);
+
       // Keep the latest answer/progress independent. The empty history is a
       // durable tombstone so the startup migration does not add it back.
       draftState[stateKeys.practiceMistakes][questionIndex] = [];
 
-      if (draftState[stateKeys.navigationSelectedCategory] === "wrong") {
-        draftState[stateKeys.navigationCurrentQuestionIndex] = Math.max(
-          0,
-          draftState[stateKeys.navigationCurrentQuestionIndex] - 1,
-        );
-        return [navigationEffect(draftState, "replace")];
-      }
+      if (reviewing) return [navigationEffect(draftState, "replace")];
     },
   );
 
@@ -63,16 +77,12 @@ export const registerPracticeEvents: AppModule = (registrar) => {
         return;
       }
 
-      if (draftState[stateKeys.navigationSelectedCategory] === "favorites") {
-        draftState[stateKeys.navigationCurrentQuestionIndex] = Math.max(
-          0,
-          draftState[stateKeys.navigationCurrentQuestionIndex] - 1,
-        );
-      }
+      const viewingFavorites =
+        draftState.navigationSelectedCategory === "favorites";
+      if (viewingFavorites)
+        adjustCursorBeforeRemoval(draftState, questionIndex);
       favorites.splice(favoriteIndex, 1);
-      if (draftState.navigationSelectedCategory === "favorites") {
-        return [navigationEffect(draftState, "replace")];
-      }
+      if (viewingFavorites) return [navigationEffect(draftState, "replace")];
     },
   );
 
@@ -81,6 +91,7 @@ export const registerPracticeEvents: AppModule = (registrar) => {
     draftState[stateKeys.practiceMistakes] = {};
     draftState[stateKeys.practiceGlobalIndex] = null;
     draftState[stateKeys.practiceLearnGlobalIndex] = null;
+    draftState.testSessionPassedCount = 0;
     if (draftState[stateKeys.navigationSelectedCategory] === null) {
       draftState[stateKeys.navigationCurrentQuestionIndex] = 0;
     }

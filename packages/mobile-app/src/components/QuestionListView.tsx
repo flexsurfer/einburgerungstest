@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from "react";
+import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -6,32 +6,62 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
-import { appIds, useSubscription } from "@ebtest/shared/uklad";
+import { appIds, useRuntime, useSubscription } from "@ebtest/shared/uklad";
 import { useColors, type Colors } from "../theme";
 import { QuestionCard } from "./QuestionCard";
 import { Question } from "../types";
-import { questionListRef } from "../refs";
-import { TabletExamControls } from "./ExamSessionControls";
+import { questionRow, questionColumns } from "../layout";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../i18n";
 
-// Calculate number of columns and gap based on screen width
-const calculateLayout = (
-  screenWidth: number,
-  minCardWidth: number,
-  padding: number,
-  gap: number,
-): number => {
-  // Calculate how many columns can fit
-  const maxColumns = Math.floor((screenWidth - padding) / (minCardWidth + gap));
-
-  // Ensure at least 2 columns on tablets, at least 3 in landscape
-  const minColumns = screenWidth > 900 ? 3 : 2;
-  const numColumns = Math.max(minColumns, Math.min(maxColumns, 6)); // Cap at 6 columns max
-
-  return numColumns;
+// Initial layout and programmatic restoration must not change the cursor.
+const viewabilityConfig = {
+  waitForInteraction: true,
+  viewAreaCoveragePercentThreshold: 20,
+  minimumViewTime: 100,
 };
+const verticalPadding = 16;
 
 export const QuestionListView = memo(() => {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const screenWidth = width - insets.left - insets.right;
+  const numColumns = questionColumns(screenWidth);
+  const category = useSubscription(
+    [appIds.subscriptions.navigationSelectedCategory],
+    "QuestionListView",
+  );
+  const index = useSubscription(
+    [appIds.subscriptions.navigationCurrentQuestionIndex],
+    "QuestionListView",
+  );
+  const visible =
+    useSubscription(
+      [appIds.subscriptions.navigationActiveScreen],
+      "QuestionListView",
+    ) === "questions";
+  return (
+    <QuestionGrid
+      key={`${category}:${numColumns}`}
+      index={index}
+      visible={visible}
+      screenWidth={screenWidth}
+      numColumns={numColumns}
+    />
+  );
+});
+
+function QuestionGrid({
+  screenWidth,
+  numColumns,
+  index,
+  visible,
+}: {
+  index: number;
+  visible: boolean;
+  screenWidth: number;
+  numColumns: number;
+}) {
   const colors = useColors();
   const { t } = useI18n("QuestionListView");
 
@@ -39,32 +69,77 @@ export const QuestionListView = memo(() => {
     [appIds.subscriptions.practiceFilteredQuestions],
     "QuestionView",
   ) as Question[];
-  const isTestMode = useSubscription(
-    [appIds.subscriptions.navigationIsTestMode],
-    "QuestionListView",
+
+  const padding = 40;
+  const gap = 20;
+  const runtime = useRuntime();
+  // Start with the saved row at the top. After layout, prepend the earlier
+  // rows using stable keys and let FlatList keep the visible row in place.
+  // This also measures row zero for viewability without assuming fixed heights.
+  const list = useRef<FlatList<Question>>(null);
+  const [initialRow] = useState(() =>
+    questionRow(index, filteredQuestions.length, numColumns),
   );
-
-  const dimensions = useWindowDimensions();
-  const minCardWidth = 280; // Minimum card width in pixels
-  const padding = 40; // Total horizontal padding
-  const gap = 20; // Gap between columns
-
-  const numColumns = useMemo(
-    () => calculateLayout(dimensions.width, minCardWidth, padding, gap),
-    [dimensions.width],
+  const [start, setStart] = useState(initialRow * numColumns);
+  const restoring = useRef(initialRow > 0);
+  const data = useMemo(
+    () => (start === 0 ? filteredQuestions : filteredQuestions.slice(start)),
+    [filteredQuestions, start],
+  );
+  const stopRestoring = useCallback(() => {
+    restoring.current = false;
+  }, []);
+  const onContentSizeChange = useCallback(() => {
+    if (start > 0) {
+      setStart(0);
+      return;
+    }
+    // Variable row heights can shift the leading spacer during measurement.
+    // Wait for the row layouts from this batch and follow the saved row.
+    if (!restoring.current) return;
+    requestAnimationFrame(() => {
+      if (
+        restoring.current &&
+        initialRow * numColumns < filteredQuestions.length
+      ) {
+        list.current?.scrollToIndex({
+          index: initialRow,
+          viewOffset: verticalPadding,
+          animated: false,
+        });
+      }
+    });
+  }, [start, initialRow, numColumns, filteredQuestions.length]);
+  const onViewableItemsChanged = useCallback<
+    NonNullable<
+      React.ComponentProps<typeof FlatList<Question>>["onViewableItemsChanged"]
+    >
+  >(
+    ({ viewableItems }) => {
+      const first = viewableItems[0]?.index;
+      if (
+        !visible ||
+        start !== 0 ||
+        first == null ||
+        viewableItems.some((item) => item.index === index)
+      )
+        return;
+      runtime.dispatch([appIds.events.navigationQuestionSelected, first]);
+    },
+    [visible, start, index, runtime],
   );
 
   const renderQuestion = useCallback(
-    ({ item }: { item: Question }) => (
+    ({ item, index }: { item: Question; index: number }) => (
       <QuestionCard
         question={item}
-        isTablet={true}
+        listIndex={start + index}
         numColumns={numColumns}
-        screenWidth={dimensions.width}
+        screenWidth={screenWidth}
         gap={gap}
       />
     ),
-    [numColumns, dimensions.width, gap],
+    [numColumns, screenWidth, gap, start],
   );
 
   const keyExtractor = useCallback(
@@ -87,28 +162,37 @@ export const QuestionListView = memo(() => {
 
   return (
     <View style={styles(colors, gap).screen}>
-      {isTestMode && <TabletExamControls />}
       <FlatList
-        ref={questionListRef}
-        data={filteredQuestions}
+        ref={list}
+        data={data}
         renderItem={renderQuestion}
         keyExtractor={keyExtractor}
         numColumns={numColumns}
-        key={numColumns} // Force re-render when numColumns changes
+        onContentSizeChange={onContentSizeChange}
+        onScrollBeginDrag={stopRestoring}
+        onTouchStart={stopRestoring}
+        onScrollToIndexFailed={({ index, averageItemLength }) => {
+          list.current?.scrollToOffset({
+            offset: index * averageItemLength,
+            animated: false,
+          });
+        }}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
         columnWrapperStyle={styles(colors, padding).row}
         contentContainerStyle={styles(colors, padding).listContainer}
         ItemSeparatorComponent={ItemSeparatorComponent}
         showsVerticalScrollIndicator={false}
-        removeClippedSubviews={true}
-        maxToRenderPerBatch={20}
-        windowSize={10}
-        initialNumToRender={20}
+        removeClippedSubviews={false}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        initialNumToRender={3}
         updateCellsBatchingPeriod={50}
         maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
       />
     </View>
   );
-});
+}
 
 const styles = (colors: Colors, padding = 40) =>
   StyleSheet.create({
@@ -117,7 +201,7 @@ const styles = (colors: Colors, padding = 40) =>
     },
     listContainer: {
       paddingHorizontal: 0,
-      paddingVertical: 16,
+      paddingVertical: verticalPadding,
     },
     row: {
       justifyContent: "space-between",

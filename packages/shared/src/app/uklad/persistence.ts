@@ -243,6 +243,30 @@ const practiceLearnGlobalIndexKey: PersistedKey<
   deserialize: deserializePracticeLearnGlobalIndex,
 };
 
+const ratingHistoryKey: PersistedKey<typeof stateKeys.ratingHistory> = {
+  key: stateKeys.ratingHistory,
+  deserialize(data) {
+    if (data === "waiting" || data === "done" || data === null) return data;
+    if (
+      isRecord(data) &&
+      typeof data.remindAt === "number" &&
+      Number.isSafeInteger(data.remindAt) &&
+      data.remindAt > 0
+    )
+      return { remindAt: data.remindAt };
+    throw new Error("Invalid rating history");
+  },
+};
+
+const passedCountKey: PersistedKey<typeof stateKeys.testSessionPassedCount> = {
+  key: stateKeys.testSessionPassedCount,
+  deserialize(data) {
+    if (typeof data === "number" && Number.isSafeInteger(data) && data >= 0)
+      return data;
+    throw new Error("Invalid passed exam count");
+  },
+};
+
 /** Explicit durable root configurations. Keep this map tied to `stateKeys`. */
 export const appPersistenceKeys = Object.freeze({
   practiceUserAnswers: userAnswersKey,
@@ -255,6 +279,8 @@ export const appPersistenceKeys = Object.freeze({
   preferencesUseSystemTheme: useSystemThemeKey,
   preferencesSelectedLand: selectedLandKey,
   preferencesLandPromptDismissed: landPromptDismissedKey,
+  ratingHistory: ratingHistoryKey,
+  testSessionPassedCount: passedCountKey,
 });
 
 /** Return the domain roots that are durable on the given platform. */
@@ -273,7 +299,10 @@ export function getAppPersistenceKeys(
     appPersistenceKeys.preferencesSelectedLand,
     ...(target === "web"
       ? [appPersistenceKeys.preferencesLandPromptDismissed]
-      : []),
+      : [
+          appPersistenceKeys.ratingHistory,
+          appPersistenceKeys.testSessionPassedCount,
+        ]),
   ];
 }
 

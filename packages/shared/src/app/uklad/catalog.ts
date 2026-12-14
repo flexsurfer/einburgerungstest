@@ -14,6 +14,10 @@ export const stateKeys = {
   preferencesTheme: "preferencesTheme",
   preferencesUseSystemTheme: "preferencesUseSystemTheme",
 
+  ratingHistory: "ratingHistory",
+  ratingPromptVisible: "ratingPromptVisible",
+  ratingStoreOpening: "ratingStoreOpening",
+
   questionsItems: "questionsItems",
   questionsCategories: "questionsCategories",
   questionsLoading: "questionsLoading",
@@ -29,6 +33,7 @@ export const stateKeys = {
   testSessionQuestions: "testSessionQuestions",
   testSessionAnswers: "testSessionAnswers",
   testSessionUsedQuestions: "testSessionUsedQuestions",
+  testSessionPassedCount: "testSessionPassedCount",
   testSessionStatus: "testSessionStatus",
   testSessionEndsAt: "testSessionEndsAt",
   testSessionFinishReason: "testSessionFinishReason",
@@ -38,6 +43,7 @@ export const stateKeys = {
 
   navigationSelectedCategory: "navigationSelectedCategory",
   navigationCurrentQuestionIndex: "navigationCurrentQuestionIndex",
+  navigationQuestionLayout: "navigationQuestionLayout",
   navigationQuestionPickerVisible: "navigationQuestionPickerVisible",
   navigationExamSetupVisible: "navigationExamSetupVisible",
   navigationActiveScreen: "navigationActiveScreen",
@@ -64,6 +70,11 @@ export const appIds = {
     uiScrollToTop: "ui/scroll-to-top",
     uiBodyOverflowSet: "ui/body-overflow-set",
 
+    ratingHomeShown: "rating/home-shown",
+    ratingPromptDismissed: "rating/prompt-dismissed",
+    ratingStoreRequested: "rating/store-requested",
+    ratingStoreFinished: "rating/store-finished",
+
     questionsFetchRequested: "questions/fetch-requested",
     questionsFetchSucceeded: "questions/fetch-succeeded",
     questionsFetchFailed: "questions/fetch-failed",
@@ -87,15 +98,19 @@ export const appIds = {
     testSessionReviewStepped: "test-session/review-stepped",
 
     navigationQuestionSelected: "navigation/question-selected",
+    navigationQuestionLayoutSelected: "navigation/question-layout-selected",
     navigationNext: "navigation/next",
     navigationPrevious: "navigation/previous",
     navigationQuestionPickerShown: "navigation/question-picker-shown",
   },
   subscriptions: {
     uiShowAnswers: "ui/show-answers",
+    ratingPromptVisible: "rating/prompt-visible",
+    ratingStoreOpening: "rating/store-opening",
 
     navigationSelectedCategory: "navigation/selected-category",
     navigationCurrentQuestionIndex: "navigation/current-question-index",
+    navigationQuestionLayout: "navigation/question-layout",
     navigationQuestionPickerVisible: "navigation/question-picker-visible",
     navigationExamSetupVisible: "navigation/exam-setup-visible",
     navigationActiveScreen: "navigation/active-screen",
@@ -153,6 +168,7 @@ export const appIds = {
     dataLoadLocal: "data/load-local",
     uiScrollToTop: "ui/scroll-to-top",
     uiConfirmClear: "ui/confirm-clear",
+    ratingOpenStore: "rating/open-store",
     uiSetBodyTheme: "ui/set-body-theme",
     uiSetBodyOverflow: "ui/set-body-overflow",
     navigationRouteChanged: "navigation/route-changed",

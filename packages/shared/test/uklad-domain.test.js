@@ -319,6 +319,50 @@ describe("Uklad shared domain graph", () => {
     expect(harness.getState()[stateKeys.practiceMistakes]).toEqual({ 1: [] });
   });
 
+  it.each([
+    ["favorites", appIds.events.practiceFavoriteToggled],
+    ["wrong", appIds.events.practiceMistakeRemoved],
+  ])(
+    "keeps the active question when another %s grid item is removed",
+    (category, remove) => {
+      const { harness, effects } = createDomainHarness();
+      loadQuestions(harness);
+      for (const id of [3, 1, 2]) {
+        harness.dispatchSync([appIds.events.practiceFavoriteToggled, id]);
+        harness.dispatchSync([
+          appIds.events.practiceQuestionAnswered,
+          id,
+          1 - questions[id - 1].correct,
+        ]);
+      }
+      harness.dispatchSync([
+        appIds.events.navigationCategorySelected,
+        category,
+      ]);
+      harness.dispatchSync([appIds.events.navigationQuestionSelected, 1]);
+      harness.dispatchSync([
+        appIds.events.navigationQuestionLayoutSelected,
+        "grid",
+      ]);
+      for (const id of [3, 1]) {
+        harness.dispatchSync([remove, id]);
+        expect(
+          harness.getSubscriptionValue([
+            appIds.subscriptions.navigationCurrentQuestion,
+          ])?.globalIndex,
+        ).toBe(2);
+        expect(effects.at(-1)[1].route.question).toBe(2);
+      }
+      harness.dispatchSync([remove, 2]);
+      expect(
+        harness.getSubscriptionValue([
+          appIds.subscriptions.navigationCurrentQuestion,
+        ]),
+      ).toBeNull();
+      expect(harness.getState().navigationCurrentQuestionIndex).toBe(0);
+    },
+  );
+
   it("migrates legacy wrong answers once the question catalog is loaded", () => {
     const { harness } = createDomainHarness();
 

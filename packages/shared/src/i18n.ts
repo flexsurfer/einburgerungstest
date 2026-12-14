@@ -33,6 +33,16 @@ const en = {
   done: "Done",
   settings: "Settings",
   aboutApp: "About this app",
+  ratingTitle: "A note from the developer 👋",
+  ratingStory:
+    "I built this app in my spare time while I was preparing for the Einbürgerungstest. I made it free for everyone.",
+  ratingThanks:
+    "If it’s helping you too, a rating on Google Play would be the best way to say thanks. ❤️",
+  ratingWish: "Good luck on your exam!",
+  ratingAuthor: "Andrey",
+  rateApp: "Rate the app",
+  ratingLater: "Maybe later",
+  ratingUnavailable: "Couldn’t open Google Play. Please try again later.",
   independentApp:
     "Independent study app. The questions come from the BAMF catalogue. We are not affiliated with the German government. Translations and explanations are our own.",
   onDeviceData:
@@ -66,6 +76,8 @@ const en = {
   federalStateSelectionView: "Federal state selection view",
   mapView: "Map view",
   listView: "List view",
+  singleQuestion: "One question at a time",
+  questionGrid: "Question grid",
   map: "Map",
   list: "List",
   selectALand: "SELECT A LAND",
@@ -214,6 +226,17 @@ const de: TranslationDictionary = {
   done: "Fertig",
   settings: "Einstellungen",
   aboutApp: "Über die App",
+  ratingTitle: "Ein Gruß von Andrey 👋",
+  ratingStory:
+    "Ich habe diese App in meiner Freizeit entwickelt, als ich selbst für den Einbürgerungstest gelernt habe. Sie ist für alle kostenlos.",
+  ratingThanks:
+    "Wenn die App auch dir hilft, wäre eine Bewertung bei Google Play für mich das schönste Dankeschön. ❤️",
+  ratingWish: "Viel Glück bei der Prüfung!",
+  ratingAuthor: "Andrey",
+  rateApp: "App bewerten",
+  ratingLater: "Vielleicht später",
+  ratingUnavailable:
+    "Google Play lässt sich gerade nicht öffnen. Versuch es später noch einmal.",
   independentApp:
     "Unabhängige Lern-App mit Fragen aus dem BAMF-Katalog. Wir sind keine staatliche Stelle. Übersetzungen und Erklärungen stammen von uns.",
   onDeviceData:
@@ -249,6 +272,8 @@ const de: TranslationDictionary = {
   federalStateSelectionView: "Ansicht zur Bundeslandauswahl",
   mapView: "Kartenansicht",
   listView: "Listenansicht",
+  singleQuestion: "Einzelfrage",
+  questionGrid: "Fragenraster",
   map: "Karte",
   list: "Liste",
   selectALand: "BUNDESLAND AUSWÄHLEN",
@@ -396,6 +421,17 @@ const ru: TranslationDictionary = {
   done: "Готово",
   settings: "Настройки",
   aboutApp: "О приложении",
+  ratingTitle: "Пару слов от автора 👋",
+  ratingStory:
+    "Я создал это приложение в свободное время, когда сам готовился к Einbürgerungstest, и сделал его бесплатным для всех.",
+  ratingThanks:
+    "Если оно помогает и вам, лучшей благодарностью для меня станет ваша оценка в Google Play. ❤️",
+  ratingWish: "Удачи на экзамене!",
+  ratingAuthor: "Андрей",
+  rateApp: "Оценить приложение",
+  ratingLater: "Может быть позже",
+  ratingUnavailable:
+    "Не удалось открыть Google Play. Попробуйте ещё раз позже.",
   independentApp:
     "Независимый тренажёр с вопросами из каталога BAMF. Мы не представляем государственные органы Германии. Переводы и пояснения подготовлены проектом.",
   onDeviceData:
@@ -430,6 +466,8 @@ const ru: TranslationDictionary = {
   federalStateSelectionView: "Выбор федеральной земли",
   mapView: "На карте",
   listView: "Списком",
+  singleQuestion: "По одному вопросу",
+  questionGrid: "Сетка вопросов",
   map: "Карта",
   list: "Список",
   selectALand: "ВЫБЕРИТЕ ЗЕМЛЮ",
@@ -575,6 +613,17 @@ const uk: TranslationDictionary = {
   done: "Готово",
   settings: "Налаштування",
   aboutApp: "Про застосунок",
+  ratingTitle: "Кілька слів від автора 👋",
+  ratingStory:
+    "Я створив цей застосунок у вільний час, коли сам готувався до Einbürgerungstest, і зробив його безкоштовним для всіх.",
+  ratingThanks:
+    "Якщо він допомагає і вам, найкращою подякою для мене стане ваша оцінка в Google Play. ❤️",
+  ratingWish: "Успіхів на іспиті!",
+  ratingAuthor: "Андрій",
+  rateApp: "Оцінити застосунок",
+  ratingLater: "Можливо, пізніше",
+  ratingUnavailable:
+    "Не вдалося відкрити Google Play. Спробуйте ще раз пізніше.",
   independentApp:
     "Незалежний тренажер із запитаннями з каталогу BAMF. Ми не представляємо державні органи Німеччини. Переклади й пояснення підготувала команда проєкту.",
   onDeviceData:
@@ -609,6 +658,8 @@ const uk: TranslationDictionary = {
   federalStateSelectionView: "Вигляд вибору федеральної землі",
   mapView: "На мапі",
   listView: "Списком",
+  singleQuestion: "По одному запитанню",
+  questionGrid: "Сітка запитань",
   map: "Мапа",
   list: "Список",
   selectALand: "ВИБЕРІТЬ ЗЕМЛЮ",
@@ -755,6 +806,16 @@ const tr: TranslationDictionary = {
   done: "Bitti",
   settings: "Ayarlar",
   aboutApp: "Uygulama hakkında",
+  ratingTitle: "Geliştiriciden bir not 👋",
+  ratingStory:
+    "Bu uygulamayı ben de Einbürgerungstest’e hazırlanırken boş zamanlarımda geliştirdim. Herkesin ücretsiz kullanabilmesini istedim.",
+  ratingThanks:
+    "Size de yardımcı oluyorsa Google Play’de vereceğiniz bir puan benim için en güzel teşekkür olur. ❤️",
+  ratingWish: "Sınavınızda başarılar!",
+  ratingAuthor: "Andrey",
+  rateApp: "Uygulamayı değerlendir",
+  ratingLater: "Belki daha sonra",
+  ratingUnavailable: "Google Play açılamadı. Lütfen daha sonra tekrar deneyin.",
   independentApp:
     "BAMF kataloğundaki soruları kullanan bağımsız bir çalışma uygulamasıdır. Almanya’daki resmî kurumları temsil etmiyoruz. Çevirileri ve açıklamaları biz hazırladık.",
   onDeviceData:
@@ -789,6 +850,8 @@ const tr: TranslationDictionary = {
   federalStateSelectionView: "Federal eyalet seçimi",
   mapView: "Harita görünümü",
   listView: "Liste görünümü",
+  singleQuestion: "Tek soru görünümü",
+  questionGrid: "Soru ızgarası",
   map: "Harita",
   list: "Liste",
   selectALand: "EYALET SEÇİN",
@@ -933,6 +996,16 @@ const ar: TranslationDictionary = {
   done: "تم",
   settings: "الإعدادات",
   aboutApp: "حول التطبيق",
+  ratingTitle: "كلمة من المطوّر 👋",
+  ratingStory:
+    "طوّرت هذا التطبيق في وقت فراغي عندما كنت أستعدّ مثلك لاختبار التجنّس (Einbürgerungstest)، وجعلته مجانيًا للجميع.",
+  ratingThanks:
+    "إذا كان التطبيق يساعدك أيضًا، فأجمل شكر لي هو تقييمك له على Google Play. ❤️",
+  ratingWish: "بالتوفيق في الامتحان!",
+  ratingAuthor: "أندريه",
+  rateApp: "تقييم التطبيق",
+  ratingLater: "ربما لاحقًا",
+  ratingUnavailable: "تعذّر فتح Google Play. يُرجى المحاولة لاحقًا.",
   independentApp:
     "تطبيق مستقل للتدريب يستخدم أسئلة من كتالوج BAMF. لا نمثل أي جهة حكومية ألمانية. أعددنا الترجمات والشروح بأنفسنا.",
   onDeviceData:
@@ -966,6 +1039,8 @@ const ar: TranslationDictionary = {
   federalStateSelectionView: "اختيار الولاية الاتحادية",
   mapView: "عرض الخريطة",
   listView: "عرض القائمة",
+  singleQuestion: "سؤال واحد في كل مرة",
+  questionGrid: "شبكة الأسئلة",
   map: "الخريطة",
   list: "القائمة",
   selectALand: "اختر ولاية",

@@ -48,6 +48,7 @@ export type {
   Question,
   QuestionInput,
   QuestionImage,
+  QuestionLayout,
   QuestionPickerItem,
   ScrollMode,
   Statistics,

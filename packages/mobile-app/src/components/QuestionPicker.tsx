@@ -23,6 +23,7 @@ import {
 } from "@ebtest/shared/uklad";
 import { useColors, type Colors } from "../theme";
 import { useI18n } from "../i18n";
+import { QUESTION_COLUMN_WIDTH, TABLET_BREAKPOINT } from "../layout";
 
 const MOBILE_COLUMNS = 4;
 const WIDE_COLUMNS = 5;
@@ -48,13 +49,13 @@ export const QuestionPicker = memo(() => {
   );
 
   const usesNativeIosSheet = Platform.OS === "ios";
-  const numColumns = width >= 600 ? WIDE_COLUMNS : MOBILE_COLUMNS;
+  const numColumns = width >= TABLET_BREAKPOINT ? WIDE_COLUMNS : MOBILE_COLUMNS;
   const sheetHeight = usesNativeIosSheet
     ? height
     : Math.min(height * 0.88, 780);
   const styleSheet = useMemo(
-    () => createStyles(colors, width, height, numColumns, usesNativeIosSheet),
-    [colors, height, numColumns, usesNativeIosSheet, width],
+    () => createStyles(colors, height, usesNativeIosSheet),
+    [colors, height, usesNativeIosSheet],
   );
   const selectedIndex = useMemo(
     () => pickerItems.findIndex((item) => item.isSelected),
@@ -242,13 +243,14 @@ export const QuestionPicker = memo(() => {
       return (
         <QuestionPickerRow
           items={item}
+          columns={numColumns}
           onSelect={handleQuestionSelect}
           rippleColor={colors.accentMedium}
           styleSheet={styleSheet}
         />
       );
     },
-    [colors.accentMedium, handleQuestionSelect, styleSheet],
+    [colors.accentMedium, handleQuestionSelect, numColumns, styleSheet],
   );
 
   const keyExtractor = useCallback(
@@ -400,11 +402,13 @@ type PickerStyles = ReturnType<typeof createStyles>;
 const QuestionPickerRow = memo(
   ({
     items,
+    columns,
     onSelect,
     rippleColor,
     styleSheet,
   }: {
     items: QuestionPickerItem[];
+    columns: number;
     onSelect: (index: number) => void;
     rippleColor: string;
     styleSheet: PickerStyles;
@@ -418,6 +422,9 @@ const QuestionPickerRow = memo(
           rippleColor={rippleColor}
           styleSheet={styleSheet}
         />
+      ))}
+      {Array.from({ length: columns - items.length }, (_, index) => (
+        <View key={`empty-${index}`} style={styleSheet.emptySlot} />
       ))}
     </View>
   ),
@@ -530,14 +537,9 @@ const LegendItem = ({
 
 const createStyles = (
   colors: Colors,
-  screenWidth: number,
   screenHeight: number,
-  numColumns: number,
   usesNativeIosSheet: boolean,
 ) => {
-  const contentWidth = Math.min(screenWidth, 660) - 32;
-  const itemWidth = (contentWidth - ITEM_GAP * (numColumns - 1)) / numColumns;
-
   return StyleSheet.create({
     modalRoot: {
       flex: 1,
@@ -549,6 +551,8 @@ const createStyles = (
     },
     sheet: {
       width: "100%",
+      maxWidth: QUESTION_COLUMN_WIDTH,
+      alignSelf: "center",
       height: usesNativeIosSheet ? "100%" : Math.min(screenHeight * 0.88, 780),
       backgroundColor: colors.surfaceColor,
       borderTopLeftRadius: usesNativeIosSheet ? 0 : 28,
@@ -628,8 +632,6 @@ const createStyles = (
       flex: 1,
     },
     grid: {
-      width: Math.min(screenWidth, 660),
-      alignSelf: "center",
       paddingHorizontal: 16,
       paddingTop: 4,
       paddingBottom: 24,
@@ -639,8 +641,11 @@ const createStyles = (
       gap: ITEM_GAP,
       marginBottom: ITEM_GAP,
     },
+    emptySlot: {
+      flex: 1,
+    },
     questionItem: {
-      width: itemWidth,
+      flex: 1,
       height: ITEM_HEIGHT,
       borderRadius: 14,
       backgroundColor: colors.surfaceColor,

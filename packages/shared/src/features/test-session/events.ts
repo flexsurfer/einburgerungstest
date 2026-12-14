@@ -2,10 +2,12 @@ import type { AppModule } from "../../app/uklad/register.js";
 import { appIds, stateKeys } from "../../app/uklad/catalog.js";
 import { generateTest } from "./generate.js";
 import { navigationEffect } from "../navigation/route.js";
+import { openQuestions } from "../navigation/state.js";
 import {
   isReviewFilter,
   selectReviewFilter,
   selectReviewItems,
+  selectTestResult,
 } from "./review.js";
 import {
   EINBUERGERUNGSTEST_DURATION_MS,
@@ -34,8 +36,7 @@ export const registerTestSessionEvents: AppModule = (registrar) => {
       draftState[stateKeys.navigationIsLearnMode] = false;
       draftState[stateKeys.navigationSelectedCategory] = "test";
       draftState[stateKeys.navigationCurrentQuestionIndex] = 0;
-      draftState[stateKeys.navigationQuestionPickerVisible] = false;
-      draftState[stateKeys.navigationActiveScreen] = "questions";
+      openQuestions(draftState);
 
       return [
         [appIds.effects.testSessionSetDeadline, draftState.testSessionEndsAt],
@@ -104,6 +105,11 @@ export const registerTestSessionEvents: AppModule = (registrar) => {
       }
 
       draftState[stateKeys.testSessionStatus] = "completed";
+      const result = selectTestResult(
+        draftState.testSessionQuestions,
+        draftState.testSessionAnswers,
+      );
+      if (result.passed) draftState.testSessionPassedCount += 1;
       draftState[stateKeys.testSessionFinishReason] =
         deadline !== null && now >= deadline ? "time-expired" : reason;
       draftState.testSessionReviewVisible = false;

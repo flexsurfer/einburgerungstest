@@ -1,4 +1,4 @@
-import { Alert, Appearance, AppState } from "react-native";
+import { Alert, Appearance, AppState, Linking, Platform } from "react-native";
 import {
   appIds,
   createExamDeadlineTimer,
@@ -8,10 +8,8 @@ import {
   type ColorScheme,
   type DataKind,
   type QuestionInput,
-  type ScrollMode,
   type Theme,
 } from "@ebtest/shared/uklad";
-import { questionListRef } from "./refs";
 import { translate } from "./i18n";
 
 export interface MobilePlatform {
@@ -44,6 +42,24 @@ function localDataFor(
 }
 
 type MobileEffectRuntime = Pick<AppRuntime, "dispatch">;
+
+const PLAY_STORE_ID = "org.ebtest";
+
+async function openPlayStore(): Promise<boolean> {
+  if (Platform.OS !== "android") return false;
+  try {
+    await Linking.openURL(`market://details?id=${PLAY_STORE_ID}`);
+  } catch {
+    try {
+      await Linking.openURL(
+        `https://play.google.com/store/apps/details?id=${PLAY_STORE_ID}`,
+      );
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
 
 function normalizeColorScheme(scheme: string | null | undefined): ColorScheme {
   return scheme === "light" || scheme === "dark" ? scheme : null;
@@ -101,17 +117,22 @@ export function registerMobilePlatform(
       registrar.regEffect(appIds.effects.dataFetch, loadLocalData);
       registrar.regEffect(appIds.effects.dataLoadLocal, loadLocalData);
 
+      // Native question screens mount at the navigation cursor. A delayed
+      // scroll-to-top here would override a resumed session or a fold.
+      registrar.regEffect(appIds.effects.uiScrollToTop, () => undefined);
+
       registrar.regEffect(
-        appIds.effects.uiScrollToTop,
-        ({ behavior }: { behavior?: ScrollMode } = {}) => {
-          // Category changes commit before the list re-renders. Match the
-          // legacy behavior by allowing the new list ref to mount first.
-          setTimeout(() => {
-            questionListRef.current?.scrollToOffset({
-              offset: 0,
-              animated: behavior === "smooth",
-            });
-          }, 400);
+        appIds.effects.ratingOpenStore,
+        ({ language }, effectRuntime) => {
+          void openPlayStore().then((opened) => {
+            effectRuntime.dispatch([appIds.events.ratingStoreFinished, opened]);
+            if (!opened) {
+              Alert.alert(
+                translate(language, "rateApp"),
+                translate(language, "ratingUnavailable"),
+              );
+            }
+          });
         },
       );
 

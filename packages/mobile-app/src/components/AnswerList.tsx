@@ -8,11 +8,12 @@ import { useI18n } from "../i18n";
 
 interface AnswerListProps {
   question: Question;
+  listIndex?: number;
   translatedAnswers?: string[];
 }
 
 export const AnswerList = memo<AnswerListProps>(
-  ({ question, translatedAnswers }) => {
+  ({ question, listIndex, translatedAnswers }) => {
     const runtime = useRuntime();
     const { t } = useI18n("AnswerList");
 
@@ -53,6 +54,12 @@ export const AnswerList = memo<AnswerListProps>(
 
     const handleAnswerClick = useCallback(
       (index: number) => {
+        if (listIndex !== undefined) {
+          runtime.dispatch([
+            appIds.events.navigationQuestionSelected,
+            listIndex,
+          ]);
+        }
         if (isTestMode && testSessionStatus === "in-progress") {
           runtime.dispatch([
             appIds.events.testSessionAnswerSelected,
@@ -77,6 +84,7 @@ export const AnswerList = memo<AnswerListProps>(
         isTestMode,
         testSessionStatus,
         question.globalIndex,
+        listIndex,
       ],
     );
 
@@ -138,10 +146,11 @@ export const AnswerList = memo<AnswerListProps>(
               {
                 borderColor: wrongAnswersMode
                   ? themeColors.errorColor
-                  : themeColors.accentColor,
+                  : themeColors.primaryColor,
                 backgroundColor: "transparent",
               },
             ]}
+            accessibilityRole="button"
             onPress={handleAnswerAction}
           >
             <Text
@@ -150,7 +159,7 @@ export const AnswerList = memo<AnswerListProps>(
                 {
                   color: wrongAnswersMode
                     ? themeColors.errorColor
-                    : themeColors.accentColor,
+                    : themeColors.primaryColor,
                 },
               ]}
             >
@@ -169,6 +178,7 @@ const styles = StyleSheet.create({
   },
   clearButton: {
     marginTop: 16,
+    minHeight: 48,
     padding: 12,
     borderWidth: 1,
     borderRadius: 4,
