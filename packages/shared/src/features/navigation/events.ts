@@ -277,13 +277,15 @@ export const registerNavigationEvents: AppModule = (registrar) => {
 
   registrar.regEvent(
     appIds.events.navigationQuestionSelected,
-    ({ draftState }, questionIndex) => {
+    ({ draftState }, questionIndex, options) => {
       const questions = selectedQuestions(draftState);
       const safeIndex = Math.max(
         0,
         Math.min(questionIndex, Math.max(questions.length - 1, 0)),
       );
-      draftState[stateKeys.navigationQuestionPickerVisible] = false;
+      if (!options?.keepPickerOpen) {
+        draftState.navigationQuestionPickerVisible = false;
+      }
       return selectQuestionIndex(draftState, safeIndex);
     },
   );

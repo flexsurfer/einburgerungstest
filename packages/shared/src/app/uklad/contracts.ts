@@ -164,16 +164,19 @@ export interface CategoryProgress {
 
 export type PracticeCategoryProgress = Record<string, CategoryProgress>;
 
-export interface QuestionPickerItem {
+export interface QuestionPickerEntry {
+  number: number;
+  filteredIndex: number;
+  isAnswered: boolean;
+  isCorrect: boolean;
+}
+
+export interface QuestionPickerItem extends QuestionPickerEntry {
   key: number;
   className: string;
   ariaLabel: string;
-  number: number;
-  isAnswered: boolean;
   indicatorClass: string;
-  filteredIndex: number;
   isSelected: boolean;
-  isCorrect: boolean;
 }
 
 export interface AppContracts extends UkladContracts {
@@ -285,7 +288,10 @@ export interface AppContracts extends UkladContracts {
     ];
     [appIds.events.testSessionReviewStepped]: [direction: -1 | 1];
 
-    [appIds.events.navigationQuestionSelected]: [questionIndex: number];
+    [appIds.events.navigationQuestionSelected]: [
+      questionIndex: number,
+      options?: { keepPickerOpen: boolean },
+    ];
     [appIds.events.navigationNext]: [];
     [appIds.events.navigationPrevious]: [];
     [appIds.events.navigationQuestionPickerShown]: [show: boolean];
@@ -488,6 +494,14 @@ export interface AppContracts extends UkladContracts {
     [appIds.subscriptions.navigationCurrentQuestion]: {
       params: [];
       result: Question | null;
+    };
+    [appIds.subscriptions.navigationQuestionPickerEntries]: {
+      params: [];
+      result: QuestionPickerEntry[];
+    };
+    [appIds.subscriptions.navigationQuestionPickerGrid]: {
+      params: [];
+      result: { entries: QuestionPickerEntry[]; currentIndex: number };
     };
     [appIds.subscriptions.navigationQuestionPickerItems]: {
       params: [];

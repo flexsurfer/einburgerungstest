@@ -91,25 +91,18 @@ export const registerNavigationSubscriptions: AppModule = (registrar) => {
     },
   );
 
+  // Keep the entries stable when only the current question changes.
   registrar.regSub(
-    appIds.subscriptions.navigationQuestionPickerItems,
+    appIds.subscriptions.navigationQuestionPickerEntries,
     () => [
       [appIds.subscriptions.practiceFilteredQuestions],
       [appIds.subscriptions.practiceUserAnswers],
       [appIds.subscriptions.practiceMistakes],
       [appIds.subscriptions.testSessionAnswers],
-      [appIds.subscriptions.navigationCurrentQuestionIndex],
       [appIds.subscriptions.navigationSelectedCategory],
     ],
-    ([
-      filteredQuestions,
-      userAnswers,
-      mistakes,
-      testAnswers,
-      currentQuestionIndex,
-      selectedCategory,
-    ]) =>
-      filteredQuestions.map((question, index) => {
+    ([questions, userAnswers, mistakes, testAnswers, selectedCategory]) =>
+      questions.map((question, index) => {
         const answer =
           selectedCategory === "test"
             ? testAnswers[question.globalIndex]
@@ -120,25 +113,46 @@ export const registerNavigationSubscriptions: AppModule = (registrar) => {
         const isAnswered = answer !== undefined || isMistake;
         const isCorrect =
           !isMistake && answer !== undefined && answer === question.correct;
-        const isSelected = index === (currentQuestionIndex || 0);
+        return {
+          number: question.globalIndex,
+          filteredIndex: index,
+          isAnswered,
+          isCorrect,
+        };
+      }),
+  );
+
+  registrar.regSub(
+    appIds.subscriptions.navigationQuestionPickerGrid,
+    () => [
+      [appIds.subscriptions.navigationQuestionPickerEntries],
+      [appIds.subscriptions.navigationCurrentQuestionIndex],
+    ],
+    ([entries, currentIndex]) => ({ entries, currentIndex }),
+  );
+
+  registrar.regSub(
+    appIds.subscriptions.navigationQuestionPickerItems,
+    () => [[appIds.subscriptions.navigationQuestionPickerGrid]],
+    ([{ entries, currentIndex }]) =>
+      entries.map((entry) => {
+        const { filteredIndex, isAnswered, isCorrect } = entry;
+        const isSelected = filteredIndex === currentIndex;
         let className = "question-picker-item";
         if (isSelected) className += " selected";
         if (isAnswered) className += isCorrect ? " correct" : " incorrect";
 
         return {
-          key: question.globalIndex,
+          ...entry,
+          key: entry.number,
           className,
-          ariaLabel: `Question ${index + 1}${
+          ariaLabel: `Question ${filteredIndex + 1}${
             isAnswered ? (isCorrect ? " (correct)" : " (incorrect)") : ""
           }`,
-          number: question.globalIndex,
-          isAnswered,
           indicatorClass: `answer-indicator ${
             isCorrect ? "correct" : "incorrect"
           }`,
-          filteredIndex: index,
           isSelected,
-          isCorrect,
         };
       }),
   );

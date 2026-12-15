@@ -1,450 +1,408 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
+import React, {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Animated,
-  FlatList,
+  Easing,
   Modal,
-  PanResponder,
-  type PanResponderGestureState,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   useAnimatedValue,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   appIds,
-  type QuestionPickerItem,
-  useRuntime,
+  type QuestionPickerEntry,
   useSubscription,
 } from "@ebtest/shared/uklad";
 import { useColors, type Colors } from "../theme";
 import { useI18n } from "../i18n";
-import { QUESTION_COLUMN_WIDTH, TABLET_BREAKPOINT } from "../layout";
+import {
+  QUESTION_COLUMN_WIDTH,
+  TABLET_BREAKPOINT,
+  questionRow,
+} from "../layout";
+import { schedulePreparation } from "../hooks/usePreparedScreens";
+import { useQuestionPickerMotion } from "../hooks/useQuestionPickerMotion";
 
 const MOBILE_COLUMNS = 4;
 const WIDE_COLUMNS = 5;
 const ITEM_HEIGHT = 78;
 const ITEM_GAP = 10;
+const ROW_HEIGHT = ITEM_HEIGHT + ITEM_GAP;
+const INITIAL_ROWS = 8;
+const ROWS_PER_BATCH = 6;
+const KEEP_VISIBLE_ROW = { minIndexForVisible: 0 };
 
-export const QuestionPicker = memo(() => {
-  const runtime = useRuntime();
+export type QuestionPickerHandle = { startOpening: () => void };
+type PickerProps = {
+  visible: boolean;
+  ref: React.Ref<QuestionPickerHandle>;
+};
+
+export const QuestionPicker = memo(({ visible, ref }: PickerProps) => {
   const colors = useColors();
   const { t } = useI18n("QuestionPicker");
   const { width, height } = useWindowDimensions();
-  const sheetTranslateY = useAnimatedValue(0);
-  const backdropOpacity = useAnimatedValue(0);
-  const dragStartY = useRef(0);
-  const scrollOffsetY = useRef(0);
-  const pickerItems = useSubscription(
-    [appIds.subscriptions.navigationQuestionPickerItems],
-    "QuestionPicker",
-  );
-  const showQuestionPicker = useSubscription(
-    [appIds.subscriptions.navigationQuestionPickerVisible],
-    "QuestionPicker",
-  );
-
   const usesNativeIosSheet = Platform.OS === "ios";
   const numColumns = width >= TABLET_BREAKPOINT ? WIDE_COLUMNS : MOBILE_COLUMNS;
   const sheetHeight = usesNativeIosSheet
     ? height
     : Math.min(height * 0.88, 780);
   const styleSheet = useMemo(
-    () => createStyles(colors, height, usesNativeIosSheet),
-    [colors, height, usesNativeIosSheet],
+    () => createStyles(colors, sheetHeight, usesNativeIosSheet),
+    [colors, sheetHeight, usesNativeIosSheet],
   );
-  const selectedIndex = useMemo(
-    () => pickerItems.findIndex((item) => item.isSelected),
-    [pickerItems],
-  );
-  const initialRowIndex = Math.max(0, Math.floor(selectedIndex / numColumns));
-  const pickerRows = useMemo(() => {
-    const rows: QuestionPickerItem[][] = [];
-    for (let index = 0; index < pickerItems.length; index += numColumns) {
-      rows.push(pickerItems.slice(index, index + numColumns));
-    }
-    return rows;
-  }, [numColumns, pickerItems]);
+  const {
+    animation,
+    startOpening,
+    showContent,
+    open,
+    closing,
+    drag,
+    scrollOffsetRef,
+    onClose,
+    onSelect,
+  } = useQuestionPickerMotion(visible, sheetHeight);
+  useImperativeHandle(ref, () => ({ startOpening }), [startOpening]);
 
-  useEffect(() => {
-    if (!showQuestionPicker) return;
+  const content = (
+    <View
+      style={[
+        styleSheet.modalRoot,
+        Platform.OS === "android" && StyleSheet.absoluteFill,
+      ]}
+      pointerEvents={visible ? "auto" : "none"}
+      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
+    >
+      {!usesNativeIosSheet && (
+        <>
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              styleSheet.backdrop,
+              { opacity: animation.opacity },
+            ]}
+          />
+          <Pressable
+            accessibilityLabel={t("closeQuestionPicker")}
+            accessibilityRole="button"
+            onPress={onClose}
+            style={StyleSheet.absoluteFill}
+          />
+        </>
+      )}
+      <Animated.View
+        style={[
+          styleSheet.sheet,
+          !usesNativeIosSheet && {
+            transform: [{ translateY: animation.translateY }],
+          },
+        ]}
+      >
+        <SafeAreaView
+          accessibilityViewIsModal
+          edges={["bottom"]}
+          style={styleSheet.sheetContent}
+        >
+          <View
+            style={styleSheet.dragRegion}
+            {...(!usesNativeIosSheet ? drag.handle.panHandlers : {})}
+          >
+            <View style={styleSheet.grabberTouchArea}>
+              <View style={styleSheet.grabber} />
+            </View>
+            <View style={styleSheet.header}>
+              <View style={styleSheet.headerCopy}>
+                <Text accessibilityRole="header" style={styleSheet.title}>
+                  {t("selectQuestion")}
+                </Text>
+                <Text style={styleSheet.subtitle}>{t("jumpToQuestion")}</Text>
+              </View>
+              <TouchableOpacity
+                accessibilityLabel={t("closeQuestionPicker")}
+                accessibilityRole="button"
+                activeOpacity={0.7}
+                onPress={onClose}
+                style={styleSheet.closeButton}
+              >
+                <Text style={styleSheet.closeButtonText}>×</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
-    scrollOffsetY.current = initialRowIndex * (ITEM_HEIGHT + ITEM_GAP);
-    if (usesNativeIosSheet) return;
+          <View style={styleSheet.legend}>
+            <LegendItem
+              colors={colors}
+              label={t("correct")}
+              symbol="✓"
+              tone="correct"
+            />
+            <LegendItem
+              colors={colors}
+              label={t("incorrect")}
+              symbol="×"
+              tone="incorrect"
+            />
+            <LegendItem
+              colors={colors}
+              label={t("unanswered")}
+              symbol=""
+              tone="unanswered"
+            />
+            <LegendItem
+              colors={colors}
+              label={t("current")}
+              symbol="•"
+              tone="current"
+            />
+          </View>
 
-    sheetTranslateY.setValue(sheetHeight);
-    backdropOpacity.setValue(0);
-    const frame = requestAnimationFrame(() => {
-      Animated.parallel([
-        Animated.spring(sheetTranslateY, {
-          toValue: 0,
-          speed: 24,
-          bounciness: 0,
-          useNativeDriver: true,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [
-    backdropOpacity,
-    initialRowIndex,
-    sheetHeight,
-    sheetTranslateY,
-    showQuestionPicker,
-    usesNativeIosSheet,
-  ]);
-
-  const handleQuestionSelect = useCallback(
-    (index: number) => {
-      runtime.dispatch([appIds.events.navigationQuestionSelected, index]);
-    },
-    [runtime],
-  );
-
-  const hidePicker = useCallback(() => {
-    runtime.dispatch([appIds.events.navigationQuestionPickerShown, false]);
-  }, [runtime]);
-
-  const springSheetBack = useCallback(() => {
-    Animated.parallel([
-      Animated.spring(sheetTranslateY, {
-        toValue: 0,
-        speed: 24,
-        bounciness: 0,
-        useNativeDriver: true,
-      }),
-      Animated.timing(backdropOpacity, {
-        toValue: 1,
-        duration: 140,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [backdropOpacity, sheetTranslateY]);
-
-  const handleClose = useCallback(() => {
-    if (usesNativeIosSheet) {
-      hidePicker();
-      return;
-    }
-
-    Animated.parallel([
-      Animated.timing(sheetTranslateY, {
-        toValue: sheetHeight,
-        duration: 210,
-        useNativeDriver: true,
-      }),
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) hidePicker();
-    });
-  }, [
-    backdropOpacity,
-    hidePicker,
-    sheetHeight,
-    sheetTranslateY,
-    usesNativeIosSheet,
-  ]);
-
-  const panResponders = useMemo(() => {
-    const startDrag = () => {
-      sheetTranslateY.stopAnimation((value) => {
-        dragStartY.current = value;
-      });
-      backdropOpacity.stopAnimation();
-    };
-    const moveDrag = (gesture: PanResponderGestureState) => {
-      const distance = Math.max(0, dragStartY.current + gesture.dy);
-      sheetTranslateY.setValue(distance);
-      backdropOpacity.setValue(Math.max(0, 1 - distance / sheetHeight));
-    };
-    const finishDrag = (gesture: PanResponderGestureState) => {
-      const distance = Math.max(0, dragStartY.current + gesture.dy);
-      if (distance > 96 || gesture.vy > 0.8) {
-        handleClose();
-      } else {
-        springSheetBack();
-      }
-    };
-    const responderHandlers = {
-      onPanResponderGrant: startDrag,
-      onPanResponderMove: (
-        _event: unknown,
-        gesture: PanResponderGestureState,
-      ) => moveDrag(gesture),
-      onPanResponderRelease: (
-        _event: unknown,
-        gesture: PanResponderGestureState,
-      ) => finishDrag(gesture),
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderTerminate: springSheetBack,
-    };
-    const shouldPullFromList = (gesture: PanResponderGestureState) =>
-      !usesNativeIosSheet &&
-      scrollOffsetY.current <= 0 &&
-      gesture.dy > 5 &&
-      Math.abs(gesture.dy) > Math.abs(gesture.dx);
-
-    return {
-      // PanResponder registers these callbacks; refs are read only during gestures.
-      // eslint-disable-next-line react-hooks/refs
-      handle: PanResponder.create({
-        onStartShouldSetPanResponder: () => !usesNativeIosSheet,
-        onStartShouldSetPanResponderCapture: () => !usesNativeIosSheet,
-        ...responderHandlers,
-      }),
-      // eslint-disable-next-line react-hooks/refs -- callbacks run during gestures, not registration.
-      list: PanResponder.create({
-        onMoveShouldSetPanResponder: (_event, gesture) =>
-          shouldPullFromList(gesture),
-        onMoveShouldSetPanResponderCapture: (_event, gesture) =>
-          shouldPullFromList(gesture),
-        ...responderHandlers,
-      }),
-    };
-  }, [
-    backdropOpacity,
-    handleClose,
-    sheetHeight,
-    sheetTranslateY,
-    springSheetBack,
-    usesNativeIosSheet,
-  ]);
-
-  const getItemLayout = useCallback(
-    (
-      _data: ArrayLike<QuestionPickerItem[]> | null | undefined,
-      index: number,
-    ) => {
-      return {
-        index,
-        length: ITEM_HEIGHT + ITEM_GAP,
-        offset: index * (ITEM_HEIGHT + ITEM_GAP),
-      };
-    },
-    [],
+          <View
+            style={styleSheet.listContainer}
+            {...(!usesNativeIosSheet ? drag.list.panHandlers : {})}
+          >
+            {showContent && (
+              <PickerList
+                visible={visible}
+                open={open}
+                closing={closing}
+                columns={numColumns}
+                scrollOffsetRef={scrollOffsetRef}
+                onSelect={onSelect}
+                rippleColor={colors.accentMedium}
+                styleSheet={styleSheet}
+                t={t}
+              />
+            )}
+          </View>
+        </SafeAreaView>
+      </Animated.View>
+    </View>
   );
 
-  const renderQuestionRow = useCallback(
-    ({ item }: { item: QuestionPickerItem[] }) => {
-      return (
-        <QuestionPickerRow
-          items={item}
-          columns={numColumns}
-          onSelect={handleQuestionSelect}
-          rippleColor={colors.accentMedium}
-          styleSheet={styleSheet}
-        />
-      );
-    },
-    [colors.accentMedium, handleQuestionSelect, numColumns, styleSheet],
-  );
-
-  const keyExtractor = useCallback(
-    (row: QuestionPickerItem[]) => row.map((item) => item.key).join(":"),
-    [],
-  );
-
-  if (!pickerItems.length) return null;
-
+  if (Platform.OS === "android") return content;
   return (
     <Modal
       allowSwipeDismissal={usesNativeIosSheet}
       animationType={usesNativeIosSheet ? "slide" : "none"}
-      onRequestClose={handleClose}
+      onRequestClose={onClose}
       presentationStyle={usesNativeIosSheet ? "pageSheet" : "overFullScreen"}
       statusBarTranslucent={!usesNativeIosSheet}
       transparent={!usesNativeIosSheet}
-      visible={showQuestionPicker}
+      visible={visible}
     >
-      <View style={styleSheet.modalRoot}>
-        {!usesNativeIosSheet && (
-          <>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                StyleSheet.absoluteFill,
-                styleSheet.backdrop,
-                { opacity: backdropOpacity },
-              ]}
-            />
-            <Pressable
-              accessibilityLabel={t("closeQuestionPicker")}
-              accessibilityRole="button"
-              onPress={handleClose}
-              style={StyleSheet.absoluteFill}
-            />
-          </>
-        )}
-        <Animated.View
-          style={[
-            styleSheet.sheet,
-            !usesNativeIosSheet && {
-              transform: [{ translateY: sheetTranslateY }],
-            },
-          ]}
-        >
-          <SafeAreaView
-            accessibilityViewIsModal
-            edges={["bottom"]}
-            style={styleSheet.sheetContent}
-          >
-            <View style={styleSheet.dragRegion}>
-              <View
-                style={styleSheet.grabberTouchArea}
-                {...(!usesNativeIosSheet
-                  ? panResponders.handle.panHandlers
-                  : {})}
-              >
-                <View style={styleSheet.grabber} />
-              </View>
-              <View style={styleSheet.header}>
-                <View
-                  style={styleSheet.headerCopy}
-                  {...(!usesNativeIosSheet
-                    ? panResponders.handle.panHandlers
-                    : {})}
-                >
-                  <Text style={styleSheet.title}>{t("selectQuestion")}</Text>
-                  <Text style={styleSheet.subtitle}>{t("jumpToQuestion")}</Text>
-                </View>
-                <TouchableOpacity
-                  accessibilityLabel={t("closeQuestionPicker")}
-                  accessibilityRole="button"
-                  activeOpacity={0.7}
-                  onPress={handleClose}
-                  style={styleSheet.closeButton}
-                >
-                  <Text style={styleSheet.closeButtonText}>×</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <View style={styleSheet.legend}>
-              <LegendItem
-                colors={colors}
-                label={t("correct")}
-                symbol="✓"
-                tone="correct"
-              />
-              <LegendItem
-                colors={colors}
-                label={t("incorrect")}
-                symbol="×"
-                tone="incorrect"
-              />
-              <LegendItem
-                colors={colors}
-                label={t("unanswered")}
-                symbol=""
-                tone="unanswered"
-              />
-              <LegendItem
-                colors={colors}
-                label={t("current")}
-                symbol="•"
-                tone="current"
-              />
-            </View>
-
-            {showQuestionPicker && (
-              <View
-                style={styleSheet.listContainer}
-                {...(!usesNativeIosSheet ? panResponders.list.panHandlers : {})}
-              >
-                <FlatList
-                  contentContainerStyle={styleSheet.grid}
-                  data={pickerRows}
-                  getItemLayout={getItemLayout}
-                  initialNumToRender={8}
-                  initialScrollIndex={initialRowIndex}
-                  key={numColumns}
-                  keyExtractor={keyExtractor}
-                  maxToRenderPerBatch={10}
-                  onScroll={({ nativeEvent }) => {
-                    scrollOffsetY.current = Math.max(
-                      0,
-                      nativeEvent.contentOffset.y,
-                    );
-                  }}
-                  removeClippedSubviews={false}
-                  renderItem={renderQuestionRow}
-                  scrollEventThrottle={16}
-                  showsVerticalScrollIndicator={false}
-                  updateCellsBatchingPeriod={16}
-                  windowSize={13}
-                />
-              </View>
-            )}
-          </SafeAreaView>
-        </Animated.View>
-      </View>
+      {content}
     </Modal>
   );
 });
 
 type LegendTone = "correct" | "incorrect" | "unanswered" | "current";
 type PickerStyles = ReturnType<typeof createStyles>;
+type TileProps = {
+  onSelect: (index: number) => void;
+  rippleColor: string;
+  styleSheet: PickerStyles;
+  t: ReturnType<typeof useI18n>["t"];
+};
+
+// Mount a contiguous block around the cursor, then grow it in both directions.
+// Each row stays mounted until the sheet closes.
+function usePreparedRows(
+  count: number,
+  current: number,
+  expand: boolean,
+  closing: React.RefObject<boolean>,
+) {
+  const [limit, setLimit] = useState(INITIAL_ROWS);
+  useEffect(() => {
+    if (expand && limit < count) {
+      return schedulePreparation(() => {
+        if (!closing.current) setLimit(limit + ROWS_PER_BATCH);
+      });
+    }
+  }, [closing, count, expand, limit]);
+  const above = Math.floor((limit - INITIAL_ROWS) / 2);
+  const first = Math.max(0, Math.min(current - above, count - limit));
+  return { first, limit };
+}
+
+const PickerList = memo(
+  ({
+    visible,
+    open,
+    closing,
+    columns,
+    scrollOffsetRef,
+    ...tile
+  }: TileProps & {
+    visible: boolean;
+    open: boolean;
+    closing: React.RefObject<boolean>;
+    columns: number;
+    scrollOffsetRef: React.RefObject<number>;
+  }) => {
+    const grid = useSubscription(
+      [appIds.subscriptions.navigationQuestionPickerGrid],
+      "QuestionPicker",
+    );
+    // Let the question card take priority over changes to the hidden preview.
+    const deferredGrid = useDeferredValue(grid);
+    const { entries, currentIndex: cursor } = visible ? grid : deferredGrid;
+    // Keep this opening's scroll anchor and highlight while the card changes
+    // underneath. Closing unmounts the list before the next preview.
+    const [openingIndex, setOpeningIndex] = useState<number | null>(null);
+    if (visible && openingIndex === null) setOpeningIndex(cursor);
+    const currentIndex = openingIndex ?? cursor;
+
+    const [revealed, setRevealed] = useState(Platform.OS !== "android");
+    const reveal = useAnimatedValue(Platform.OS === "android" ? 0 : 1);
+    useLayoutEffect(() => {
+      if (!visible || Platform.OS !== "android") return;
+      // Start as soon as both the press and the first rows are ready. Keep
+      // the full fade even if a very early press beat idle preparation.
+      const fade = Animated.timing(reveal, {
+        toValue: 1,
+        duration: 300,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      });
+      fade.start(({ finished }) => {
+        if (finished) setRevealed(true);
+      });
+      return () => fade.stop();
+    }, [reveal, visible]);
+
+    const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
+    const rows = useMemo(
+      () =>
+        Array.from(
+          { length: Math.ceil(entries.length / columns) },
+          (_, index) => entries.slice(index * columns, (index + 1) * columns),
+        ),
+      [columns, entries],
+    );
+    const row = questionRow(currentIndex, entries.length, columns);
+    const { first, limit } = usePreparedRows(
+      rows.length,
+      row,
+      open && revealed,
+      closing,
+    );
+    const y = (row - first) * ROW_HEIGHT;
+    // The cursor can move while the preview is hidden. Keep the offset
+    // independent of batches prepended while the user is scrolling.
+    const initialRow = Math.max(
+      0,
+      row - Math.max(0, rows.length - INITIAL_ROWS),
+    );
+    const initialOffset = useMemo(
+      () => ({ x: 0, y: initialRow * ROW_HEIGHT }),
+      [initialRow],
+    );
+    const scrollToCurrent = useCallback(() => {
+      list.current?.scrollTo({ y, animated: false });
+    }, [y]);
+
+    const onScroll = useCallback(
+      ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
+        scrollOffsetRef.current = Math.max(0, nativeEvent.contentOffset.y);
+      },
+      [scrollOffsetRef],
+    );
+
+    return (
+      <Animated.View
+        style={[tile.styleSheet.listContainer, { opacity: reveal }]}
+      >
+        <ScrollView
+          ref={list}
+          contentContainerStyle={tile.styleSheet.grid}
+          contentOffset={initialOffset}
+          maintainVisibleContentPosition={
+            visible ? KEEP_VISIBLE_ROW : undefined
+          }
+          onLayout={scrollToCurrent}
+          onScroll={onScroll}
+          removeClippedSubviews={false}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+        >
+          {rows.slice(first, first + limit).map((items, index) => (
+            <QuestionPickerRow
+              key={items[0].number}
+              items={items}
+              columns={columns}
+              selected={first + index === row ? currentIndex : -1}
+              {...tile}
+            />
+          ))}
+        </ScrollView>
+      </Animated.View>
+    );
+  },
+);
 
 const QuestionPickerRow = memo(
   ({
     items,
     columns,
-    onSelect,
-    rippleColor,
-    styleSheet,
-  }: {
-    items: QuestionPickerItem[];
+    selected,
+    ...tile
+  }: TileProps & {
+    items: QuestionPickerEntry[];
     columns: number;
-    onSelect: (index: number) => void;
-    rippleColor: string;
-    styleSheet: PickerStyles;
-  }) => (
-    <View style={styleSheet.gridRow}>
-      {items.map((item) => (
-        <QuestionPickerTile
-          item={item}
-          key={item.key}
-          onSelect={onSelect}
-          rippleColor={rippleColor}
-          styleSheet={styleSheet}
-        />
-      ))}
-      {Array.from({ length: columns - items.length }, (_, index) => (
-        <View key={`empty-${index}`} style={styleSheet.emptySlot} />
-      ))}
-    </View>
-  ),
+    selected: number;
+  }) => {
+    return (
+      <View style={tile.styleSheet.gridRow}>
+        {items.map((item) => (
+          <QuestionPickerTile
+            key={item.number}
+            {...item}
+            {...tile}
+            isSelected={item.filteredIndex === selected}
+          />
+        ))}
+        {Array.from({ length: columns - items.length }, (_, index) => (
+          <View key={`empty-${index}`} style={tile.styleSheet.emptySlot} />
+        ))}
+      </View>
+    );
+  },
 );
 
 const QuestionPickerTile = memo(
   ({
-    item,
+    number,
+    filteredIndex,
+    isSelected,
+    isAnswered,
+    isCorrect,
     onSelect,
     rippleColor,
     styleSheet,
-  }: {
-    item: QuestionPickerItem;
-    onSelect: (index: number) => void;
-    rippleColor: string;
-    styleSheet: PickerStyles;
-  }) => {
-    const { t } = useI18n("QuestionPickerTile");
-    const statusStyle = item.isAnswered
-      ? item.isCorrect
+    t,
+  }: TileProps & QuestionPickerEntry & { isSelected: boolean }) => {
+    const statusStyle = isAnswered
+      ? isCorrect
         ? styleSheet.correctQuestionItem
         : styleSheet.incorrectQuestionItem
       : undefined;
@@ -452,42 +410,42 @@ const QuestionPickerTile = memo(
     return (
       <Pressable
         accessibilityLabel={t("questionPickerItem", {
-          index: item.filteredIndex + 1,
-          number: item.number,
-          status: item.isAnswered
-            ? item.isCorrect
+          index: filteredIndex + 1,
+          number,
+          status: isAnswered
+            ? isCorrect
               ? t("answeredCorrectly")
               : t("answeredIncorrectly")
             : t("unansweredStatus"),
-          current: item.isSelected ? t("currentQuestion") : "",
+          current: isSelected ? t("currentQuestion") : "",
         })}
         accessibilityRole="button"
-        accessibilityState={{ selected: item.isSelected }}
+        accessibilityState={{ selected: isSelected }}
         android_ripple={{ color: rippleColor, borderless: false }}
-        onPress={() => onSelect(item.filteredIndex)}
+        onPress={() => onSelect(filteredIndex)}
         style={({ pressed }) => [
           styleSheet.questionItem,
           statusStyle,
-          item.isSelected && styleSheet.selectedQuestionItem,
+          isSelected && styleSheet.selectedQuestionItem,
           pressed && styleSheet.pressedQuestionItem,
         ]}
       >
-        <Text style={styleSheet.listNumber}>{item.filteredIndex + 1}</Text>
-        <Text style={styleSheet.globalNumber}>#{item.number}</Text>
-        {item.isAnswered ? (
+        <Text style={styleSheet.listNumber}>{filteredIndex + 1}</Text>
+        <Text style={styleSheet.globalNumber}>#{number}</Text>
+        {isAnswered ? (
           <View
             style={[
               styleSheet.statusBadge,
-              item.isCorrect
+              isCorrect
                 ? styleSheet.correctStatusBadge
                 : styleSheet.incorrectStatusBadge,
             ]}
           >
             <Text style={styleSheet.statusBadgeText}>
-              {item.isCorrect ? "✓" : "×"}
+              {isCorrect ? "✓" : "×"}
             </Text>
           </View>
-        ) : item.isSelected ? (
+        ) : isSelected ? (
           <View style={styleSheet.currentStatusBadge}>
             <View style={styleSheet.currentStatusDot} />
           </View>
@@ -537,7 +495,7 @@ const LegendItem = ({
 
 const createStyles = (
   colors: Colors,
-  screenHeight: number,
+  sheetHeight: number,
   usesNativeIosSheet: boolean,
 ) => {
   return StyleSheet.create({
@@ -553,7 +511,7 @@ const createStyles = (
       width: "100%",
       maxWidth: QUESTION_COLUMN_WIDTH,
       alignSelf: "center",
-      height: usesNativeIosSheet ? "100%" : Math.min(screenHeight * 0.88, 780),
+      height: usesNativeIosSheet ? "100%" : sheetHeight,
       backgroundColor: colors.surfaceColor,
       borderTopLeftRadius: usesNativeIosSheet ? 0 : 28,
       borderTopRightRadius: usesNativeIosSheet ? 0 : 28,

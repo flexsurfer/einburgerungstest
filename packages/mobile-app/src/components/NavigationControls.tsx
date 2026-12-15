@@ -17,139 +17,145 @@ import {
 import { useI18n } from "../i18n";
 import { TABLET_BREAKPOINT } from "../layout";
 
-export const NavigationControls = memo(({ width }: { width: number }) => {
-  const runtime = useRuntime();
-  const colors = useColors();
-  const { fontScale } = useWindowDimensions();
-  const wide = width >= TABLET_BREAKPOINT;
-  const compact = width < 360 || width / fontScale < 340;
-  const { isRtl, t } = useI18n("NavigationControls");
+type NavigationControlsProps = {
+  width: number;
+  onOpenPicker: () => void;
+};
 
-  const currentQuestionIndex = useSubscription(
-    [appIds.subscriptions.navigationCurrentQuestionIndex],
-    "NavigationControls",
-  );
-  const filteredQuestionsCount = useSubscription(
-    [appIds.subscriptions.practiceFilteredQuestionsCount],
-    "NavigationControls",
-  );
-  const isTestMode = useSubscription(
-    [appIds.subscriptions.navigationIsTestMode],
-    "NavigationControls",
-  );
+export const NavigationControls = memo(
+  ({ width, onOpenPicker }: NavigationControlsProps) => {
+    const runtime = useRuntime();
+    const colors = useColors();
+    const { fontScale } = useWindowDimensions();
+    const wide = width >= TABLET_BREAKPOINT;
+    const compact = width < 360 || width / fontScale < 340;
+    const { isRtl, t } = useI18n("NavigationControls");
 
-  const currentIndex = currentQuestionIndex || 0;
-  const isFirstQuestion = currentIndex === 0;
-  const isLastQuestion = currentIndex === filteredQuestionsCount - 1;
-  const s = styles(colors, wide);
-  const nextColor = isLastQuestion
-    ? colors.disabledText
-    : wide
-      ? colors.primaryTextColor
-      : colors.textMutedColor;
+    const currentQuestionIndex = useSubscription(
+      [appIds.subscriptions.navigationCurrentQuestionIndex],
+      "NavigationControls",
+    );
+    const filteredQuestionsCount = useSubscription(
+      [appIds.subscriptions.practiceFilteredQuestionsCount],
+      "NavigationControls",
+    );
+    const isTestMode = useSubscription(
+      [appIds.subscriptions.navigationIsTestMode],
+      "NavigationControls",
+    );
 
-  const handlePrevious = useCallback(() => {
-    if (!isFirstQuestion) {
-      runtime.dispatch([appIds.events.navigationPrevious]);
-    }
-  }, [runtime, isFirstQuestion]);
+    const currentIndex = currentQuestionIndex || 0;
+    const isFirstQuestion = currentIndex === 0;
+    const isLastQuestion = currentIndex === filteredQuestionsCount - 1;
+    const s = styles(colors, wide);
+    const nextColor = isLastQuestion
+      ? colors.disabledText
+      : wide
+        ? colors.primaryTextColor
+        : colors.textMutedColor;
 
-  const handleNext = useCallback(() => {
-    if (!isLastQuestion) {
-      runtime.dispatch([appIds.events.navigationNext]);
-    }
-  }, [runtime, isLastQuestion]);
+    const handlePrevious = useCallback(() => {
+      if (!isFirstQuestion) {
+        runtime.dispatch([appIds.events.navigationPrevious]);
+      }
+    }, [runtime, isFirstQuestion]);
 
-  const handleQuestionNumberPress = useCallback(() => {
-    runtime.dispatch([appIds.events.navigationQuestionPickerShown, true]);
-  }, [runtime]);
+    const handleNext = useCallback(() => {
+      if (!isLastQuestion) {
+        runtime.dispatch([appIds.events.navigationNext]);
+      }
+    }, [runtime, isLastQuestion]);
 
-  const navigationRow = (
-    <View style={s.container}>
-      <TouchableOpacity
-        style={[
-          s.navButton,
-          compact && { minWidth: 48 },
-          isFirstQuestion && s.disabledButton,
-        ]}
-        accessibilityRole="button"
-        onPress={handlePrevious}
-        disabled={isFirstQuestion}
-        accessibilityLabel={t("previousQuestion")}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <LeftArrow
-            color={
-              isFirstQuestion ? colors.disabledText : colors.textMutedColor
-            }
-            isRtl={isRtl}
-          />
-          {!compact && (
-            <Text
-              style={[s.navButtonText, isFirstQuestion && s.disabledButtonText]}
-            >
-              {t(wide ? "reviewPrevious" : "previous")}
-            </Text>
-          )}
-        </View>
-      </TouchableOpacity>
-
-      {isTestMode && wide ? (
-        <ExamAnsweredProgress compact />
-      ) : isTestMode ? (
-        <ExamTimer />
-      ) : (
+    const navigationRow = (
+      <View style={s.container}>
         <TouchableOpacity
-          style={s.questionNumberButton}
+          style={[
+            s.navButton,
+            compact && { minWidth: 48 },
+            isFirstQuestion && s.disabledButton,
+          ]}
           accessibilityRole="button"
-          onPress={handleQuestionNumberPress}
+          onPress={handlePrevious}
+          disabled={isFirstQuestion}
+          accessibilityLabel={t("previousQuestion")}
         >
-          <Text style={s.questionNumberText}>
-            {t("itemOfTotal", {
-              current: currentIndex + 1,
-              total: filteredQuestionsCount,
-            })}
-          </Text>
-          <DownArrow color={colors.textMutedColor} />
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <LeftArrow
+              color={
+                isFirstQuestion ? colors.disabledText : colors.textMutedColor
+              }
+              isRtl={isRtl}
+            />
+            {!compact && (
+              <Text
+                style={[
+                  s.navButtonText,
+                  isFirstQuestion && s.disabledButtonText,
+                ]}
+              >
+                {t(wide ? "reviewPrevious" : "previous")}
+              </Text>
+            )}
+          </View>
         </TouchableOpacity>
-      )}
 
-      <TouchableOpacity
-        style={[
-          s.navButton,
-          wide && s.primaryButton,
-          compact && { minWidth: 48 },
-          isLastQuestion && s.disabledButton,
-        ]}
-        accessibilityRole="button"
-        onPress={handleNext}
-        disabled={isLastQuestion}
-        accessibilityLabel={t("nextQuestion")}
-      >
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          {!compact && (
-            <Text style={[s.navButtonText, { color: nextColor }]}>
-              {t(wide ? "reviewNext" : "next")}
+        {isTestMode && wide ? (
+          <ExamAnsweredProgress compact />
+        ) : isTestMode ? (
+          <ExamTimer />
+        ) : (
+          <TouchableOpacity
+            style={s.questionNumberButton}
+            accessibilityRole="button"
+            onPress={onOpenPicker}
+          >
+            <Text style={s.questionNumberText}>
+              {t("itemOfTotal", {
+                current: currentIndex + 1,
+                total: filteredQuestionsCount,
+              })}
             </Text>
-          )}
-          <RightArrow color={nextColor} isRtl={isRtl} />
-        </View>
-      </TouchableOpacity>
-    </View>
-  );
+            <DownArrow color={colors.textMutedColor} />
+          </TouchableOpacity>
+        )}
 
-  if (isTestMode && !wide) {
-    return (
-      <View style={s.examContainer}>
-        {navigationRow}
-        <ExamAnsweredProgress />
-        <FinishExamButton />
+        <TouchableOpacity
+          style={[
+            s.navButton,
+            wide && s.primaryButton,
+            compact && { minWidth: 48 },
+            isLastQuestion && s.disabledButton,
+          ]}
+          accessibilityRole="button"
+          onPress={handleNext}
+          disabled={isLastQuestion}
+          accessibilityLabel={t("nextQuestion")}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            {!compact && (
+              <Text style={[s.navButtonText, { color: nextColor }]}>
+                {t(wide ? "reviewNext" : "next")}
+              </Text>
+            )}
+            <RightArrow color={nextColor} isRtl={isRtl} />
+          </View>
+        </TouchableOpacity>
       </View>
     );
-  }
 
-  return navigationRow;
-});
+    if (isTestMode && !wide) {
+      return (
+        <View style={s.examContainer}>
+          {navigationRow}
+          <ExamAnsweredProgress />
+          <FinishExamButton />
+        </View>
+      );
+    }
+
+    return navigationRow;
+  },
+);
 
 const styles = (colors: Colors, wide: boolean) =>
   StyleSheet.create({

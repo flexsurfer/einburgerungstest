@@ -159,6 +159,8 @@ export const appIds = {
     practiceCategoryProgress: "practice/category-progress",
     navigationSelectedCategoryCount: "navigation/selected-category-count",
     navigationCurrentQuestion: "navigation/current-question",
+    navigationQuestionPickerEntries: "navigation/question-picker-entries",
+    navigationQuestionPickerGrid: "navigation/question-picker-grid",
     navigationQuestionPickerItems: "navigation/question-picker-items",
     navigationIsLearnMode: "navigation/is-learn-mode",
     navigationIsTestMode: "navigation/is-test-mode",

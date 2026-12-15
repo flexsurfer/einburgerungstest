@@ -5,13 +5,12 @@ import { appIds, useSubscription } from "@ebtest/shared/uklad";
 import { useColors, type Colors } from "../theme";
 import { QuestionCard } from "./QuestionCard";
 import { NavigationControls } from "./NavigationControls";
-import { QuestionPicker } from "./QuestionPicker";
 import { Question } from "../types";
 import { useI18n } from "../i18n";
 import { QUESTION_COLUMN_WIDTH } from "../layout";
 
 export const QuestionCardView = memo(
-  ({ pickerOpen }: { pickerOpen: boolean }) => {
+  ({ onOpenPicker }: { onOpenPicker: () => void }) => {
     const currentQuestion = useSubscription(
       [appIds.subscriptions.navigationCurrentQuestion],
       "QuestionCardView",
@@ -54,8 +53,7 @@ export const QuestionCardView = memo(
           screenWidth={columnWidth}
           scrollable
         />
-        <NavigationControls width={columnWidth} />
-        {pickerOpen && <QuestionPicker />}
+        <NavigationControls width={columnWidth} onOpenPicker={onOpenPicker} />
       </View>
     );
   },

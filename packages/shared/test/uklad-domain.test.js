@@ -54,6 +54,71 @@ function loadQuestions(harness) {
 }
 
 describe("Uklad shared domain graph", () => {
+  it("can select a question before dismissing the picker and still closes by default", () => {
+    const { harness } = createDomainHarness();
+    loadQuestions(harness);
+    harness.dispatchSync([appIds.events.preferencesLandSelected, "Bayern"]);
+    harness.dispatchSync([appIds.events.navigationPracticeResumed]);
+    harness.dispatchSync([appIds.events.navigationQuestionPickerShown, true]);
+    harness.dispatchSync([
+      appIds.events.navigationQuestionSelected,
+      1,
+      { keepPickerOpen: true },
+    ]);
+    expect(harness.getState()).toMatchObject({
+      navigationCurrentQuestionIndex: 1,
+      practiceGlobalIndex: 2,
+      navigationQuestionPickerVisible: true,
+    });
+    harness.dispatchSync([appIds.events.navigationQuestionSelected, 0]);
+    expect(harness.getState()).toMatchObject({
+      navigationCurrentQuestionIndex: 0,
+      practiceGlobalIndex: 1,
+      navigationQuestionPickerVisible: false,
+    });
+  });
+
+  it("returns filtered question numbers, statuses and the cursor in one grid query", () => {
+    const { harness } = createDomainHarness();
+    loadQuestions(harness);
+    harness.dispatchSync([appIds.events.preferencesLandSelected, "Bayern"]);
+    harness.dispatchSync([appIds.events.practiceFavoriteToggled, 1]);
+    harness.dispatchSync([appIds.events.practiceFavoriteToggled, 3]);
+    harness.dispatchSync([
+      appIds.events.navigationCategorySelected,
+      "favorites",
+    ]);
+
+    const grid = () =>
+      harness.getSubscriptionValue([
+        appIds.subscriptions.navigationQuestionPickerGrid,
+      ]);
+    expect(grid()).toEqual({
+      currentIndex: 0,
+      entries: [
+        { filteredIndex: 0, number: 1, isAnswered: false, isCorrect: false },
+        { filteredIndex: 1, number: 3, isAnswered: false, isCorrect: false },
+      ],
+    });
+    harness.dispatchSync([appIds.events.navigationNext]);
+    harness.dispatchSync([appIds.events.practiceQuestionAnswered, 3, 0]);
+    expect(grid().currentIndex).toBe(1);
+    expect(grid().entries[1]).toEqual({
+      filteredIndex: 1,
+      number: 3,
+      isAnswered: true,
+      isCorrect: true,
+    });
+    expect(
+      harness.getSubscriptionValue([
+        appIds.subscriptions.navigationQuestionPickerItems,
+      ]),
+    ).toMatchObject([
+      { number: 1, isSelected: false, isAnswered: false },
+      { number: 3, isSelected: true, isCorrect: true },
+    ]);
+  });
+
   it("registers feature roots and translates UI/preferences intent into state and effects", () => {
     const { effects, harness } = createDomainHarness();
 
