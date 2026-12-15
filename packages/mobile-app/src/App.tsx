@@ -38,6 +38,8 @@ import { usePreparedScreens } from "./hooks/usePreparedScreens";
 export interface AppProps {
   app: MobileApp;
   images: MobileImages;
+  /** The initial screen or the restore error is ready to display. */
+  onReady?: () => void;
 }
 
 const SCREEN_POSITION: Record<NavigationScreen, number> = {
@@ -179,7 +181,10 @@ function resultToState(result: MobileHydrationResult): HydrationViewState {
   return { status: "ready" };
 }
 
-function MobileHydrationGate({ app }: { app: MobileApp }) {
+function MobileHydrationGate({
+  app,
+  onReady,
+}: Pick<AppProps, "app" | "onReady">) {
   const { t } = useI18n("MobileHydrationGate");
   const [state, setState] = useState<HydrationViewState>({
     status: "loading",
@@ -199,6 +204,10 @@ function MobileHydrationGate({ app }: { app: MobileApp }) {
       mounted = false;
     };
   }, [app]);
+
+  useEffect(() => {
+    if (state.status !== "loading") onReady?.();
+  }, [state.status, onReady]);
 
   const retry = () => {
     setState({ status: "loading" });
@@ -223,12 +232,12 @@ function MobileHydrationGate({ app }: { app: MobileApp }) {
   return <AppContent interactive={state.status === "ready"} />;
 }
 
-function App({ app, images }: AppProps) {
+function App({ app, images, onReady }: AppProps) {
   return (
     <UkladProvider runtime={app.runtime}>
       <MobileImagesProvider images={images}>
         <SafeAreaProvider>
-          <MobileHydrationGate app={app} />
+          <MobileHydrationGate app={app} onReady={onReady} />
         </SafeAreaProvider>
       </MobileImagesProvider>
     </UkladProvider>
