@@ -236,8 +236,43 @@ export const registerNavigationEvents: AppModule = (registrar) => {
     ];
   });
 
+  registrar.regEvent(
+    appIds.events.navigationHomeRequested,
+    ({ draftState }) => {
+      if (draftState.testSessionStatus === "in-progress") {
+        draftState.testSessionExitPromptVisible = true;
+        return;
+      }
+      return [["dispatch", [appIds.events.navigationHomeOpened]]];
+    },
+  );
+
+  registrar.regEvent(
+    appIds.events.navigationExamExitDecided,
+    ({ draftState, coeffects: { now } }, leave) => {
+      if (!draftState.testSessionExitPromptVisible) return;
+      draftState.testSessionExitPromptVisible = false;
+
+      // The timer keeps running while the user decides.
+      const deadline = draftState.testSessionEndsAt;
+      if (deadline !== null && now >= deadline) {
+        return [
+          [
+            "dispatch",
+            [appIds.events.testSessionFinished, "time-expired", deadline],
+          ],
+        ];
+      }
+      if (!leave) return;
+      const effects = leaveExam(draftState);
+      return [...effects, navigationEffect(draftState, "dismiss")];
+    },
+    { coeffects: { now: appIds.coeffects.systemNow } },
+  );
+
   registrar.regEvent(appIds.events.navigationHomeOpened, ({ draftState }) => {
     if (draftState.testSessionStatus === "in-progress") {
+      draftState.testSessionExitPromptVisible = false;
       draftState.testSessionStatus = "idle";
       draftState.testSessionEndsAt = null;
       draftState.testSessionFinishReason = null;

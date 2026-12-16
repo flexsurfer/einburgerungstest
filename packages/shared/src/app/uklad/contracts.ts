@@ -212,6 +212,7 @@ export interface AppContracts extends UkladContracts {
     [stateKeys.testSessionStatus]: TestSessionStatus;
     [stateKeys.testSessionEndsAt]: number | null;
     [stateKeys.testSessionFinishReason]: TestSessionFinishReason | null;
+    [stateKeys.testSessionExitPromptVisible]: boolean;
     [stateKeys.testSessionReviewVisible]: boolean;
     [stateKeys.testSessionReviewFilter]: TestSessionReviewFilter;
     [stateKeys.testSessionReviewQuestionIndex]: number;
@@ -231,10 +232,12 @@ export interface AppContracts extends UkladContracts {
     [appIds.events.uiShowAnswersToggled]: [];
     [appIds.events.navigationCategorySelected]: [category: CategorySelection];
     [appIds.events.navigationLearnOpened]: [];
+    [appIds.events.navigationHomeRequested]: [];
     [appIds.events.navigationHomeOpened]: [];
     [appIds.events.navigationSettingsOpened]: [];
     [appIds.events.navigationPracticeResumed]: [];
     [appIds.events.navigationExamClosed]: [];
+    [appIds.events.navigationExamExitDecided]: [leave: boolean];
     [appIds.events.navigationRouteOpened]: [
       route: NavigationRoute,
       replace?: boolean,
@@ -424,6 +427,10 @@ export interface AppContracts extends UkladContracts {
     [appIds.subscriptions.testSessionResult]: {
       params: [];
       result: TestSessionResult;
+    };
+    [appIds.subscriptions.testSessionExitPromptVisible]: {
+      params: [];
+      result: boolean;
     };
     [appIds.subscriptions.testSessionReviewVisible]: {
       params: [];

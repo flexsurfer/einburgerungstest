@@ -8,6 +8,7 @@ import { useIsTablet } from "../hooks/useIsTablet";
 import { appIds, useRuntime, useSubscription } from "@ebtest/shared/uklad";
 import { ExamResultScreen } from "./ExamResultScreen";
 import { ExamReviewModal } from "./ExamReviewModal";
+import { ExamExitDialog } from "./ExamExitDialog";
 
 export const QuestionView = memo(() => {
   const runtime = useRuntime();
@@ -32,6 +33,10 @@ export const QuestionView = memo(() => {
   );
   const testSessionStatus = useSubscription(
     [appIds.subscriptions.testSessionStatus],
+    "QuestionView",
+  );
+  const exitPromptVisible = useSubscription(
+    [appIds.subscriptions.testSessionExitPromptVisible],
     "QuestionView",
   );
 
@@ -72,6 +77,7 @@ export const QuestionView = memo(() => {
       {(pickerOpen || keepShell) && (
         <QuestionPicker ref={picker} visible={pickerOpen} />
       )}
+      {exitPromptVisible && <ExamExitDialog />}
     </>
   );
 });

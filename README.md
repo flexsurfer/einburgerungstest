@@ -8,6 +8,10 @@ Study questions, practice answers, take timed mock exams, save bookmarks, and
 track your progress. Available in German, English, Russian, Ukrainian, Turkish,
 and Arabic. Built with React, React Native, and [Uklad](https://github.com/ukladjs/uklad).
 
+On mobile, the mock exam timer keeps running when you switch apps. If you
+force-stop the app or the system ends its process, the current attempt is
+lost. Saved practice progress and bookmarks carry over to the next launch.
+
 ## What's in this repository
 
 The public code is available for review and contributions:

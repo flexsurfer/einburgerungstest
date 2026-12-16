@@ -54,7 +54,7 @@ export const Header = memo(({ layout, showExamActions }: HeaderProps) => {
   const s = styles(colors);
 
   const openHome = useCallback(() => {
-    runtime.dispatch([appIds.events.navigationHomeOpened]);
+    runtime.dispatch([appIds.events.navigationHomeRequested]);
   }, [runtime]);
 
   const title =

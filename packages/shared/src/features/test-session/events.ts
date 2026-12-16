@@ -29,6 +29,7 @@ export const registerTestSessionEvents: AppModule = (registrar) => {
         now + EINBUERGERUNGSTEST_DURATION_MS;
       draftState[stateKeys.testSessionFinishReason] = null;
       draftState.navigationExamSetupVisible = false;
+      draftState.testSessionExitPromptVisible = false;
       draftState.testSessionReviewVisible = false;
       draftState.testSessionReviewFilter = "all";
       draftState.testSessionReviewQuestionIndex = 0;
@@ -105,6 +106,7 @@ export const registerTestSessionEvents: AppModule = (registrar) => {
       }
 
       draftState[stateKeys.testSessionStatus] = "completed";
+      draftState.testSessionExitPromptVisible = false;
       const result = selectTestResult(
         draftState.testSessionQuestions,
         draftState.testSessionAnswers,

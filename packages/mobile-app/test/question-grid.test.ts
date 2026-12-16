@@ -42,6 +42,7 @@ vi.mock("react-native", async (importOriginal) => ({
   ScrollView: ({ children }: Children) =>
     createElement("article", null, children),
   Pressable: () => null,
+  Modal: ({ children }: Children) => createElement("dialog", null, children),
   TouchableOpacity: (props: Action) =>
     createElement("button", {
       "aria-label": props.accessibilityLabel,
@@ -121,7 +122,9 @@ async function setup() {
     runtime.dispose();
   });
   const button = (label: string) =>
-    container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`);
+    Array.from(container.querySelectorAll("button")).find(
+      (item) => (item.getAttribute("aria-label") ?? item.textContent) === label,
+    ) ?? null;
   const press = (label: string) =>
     act(async () => {
       expect(button(label), label).not.toBeNull();
@@ -280,6 +283,26 @@ it("keeps the selected column and follows the scrolled question across width cha
   expect(container.textContent).toContain("129 of 310");
 });
 
+it("keeps the current question on Continue and dismisses the exit prompt on timeout", async () => {
+  const { dispatch, mount, container, harness, press } = await setup();
+  await dispatch([appIds.events.testSessionStarted]);
+  await mount(390);
+  await press("Next question");
+  await press("Back to home");
+  expect(container.querySelector("dialog")?.textContent).toContain(
+    "You’ll lose your answers for this attempt.",
+  );
+  await press("Continue");
+  expect(container.querySelector("dialog")).toBeNull();
+  expect(harness.getState().navigationCurrentQuestionIndex).toBe(1);
+  await press("Back to home");
+  await dispatch([appIds.events.testSessionFinished, "time-expired"]);
+  expect(container.querySelector("dialog")).toBeNull();
+  await dispatch([appIds.events.navigationExamExitDecided, true]);
+  expect(harness.getState().navigationActiveScreen).toBe("questions");
+  expect(container.textContent).toContain("Exam results");
+});
+
 it("starts a fresh exam at the top even if the previous cursor stayed at zero", async () => {
   const { dispatch, mount, container, button, press } = await setup();
   await dispatch([appIds.events.navigationPracticeResumed]);
@@ -291,7 +314,8 @@ it("starts a fresh exam at the top even if the previous cursor stayed at zero", 
   expect(button("Next question")).not.toBeNull();
   const previous = container.querySelector("article")!;
   previous.scrollTop = 215;
-  await dispatch([appIds.events.navigationHomeOpened]);
+  await press("Back to home");
+  await press("Leave exam");
   await dispatch([appIds.events.testSessionStarted]);
   expect(container.querySelector("article")!.scrollTop).toBe(0);
   await press("Finish exam and show result");

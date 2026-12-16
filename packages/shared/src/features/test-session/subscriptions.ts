@@ -4,6 +4,10 @@ import { selectReviewItems, selectTestResult } from "./review.js";
 
 export const registerTestSessionSubscriptions: AppModule = (registrar) => {
   registrar.regRootSub(
+    appIds.subscriptions.testSessionExitPromptVisible,
+    stateKeys.testSessionExitPromptVisible,
+  );
+  registrar.regRootSub(
     appIds.subscriptions.testSessionReviewVisible,
     stateKeys.testSessionReviewVisible,
   );

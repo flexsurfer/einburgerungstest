@@ -13,6 +13,7 @@ export function createExamAttemptState() {
     [stateKeys.testSessionStatus]: "idle" as const,
     [stateKeys.testSessionEndsAt]: null as number | null,
     [stateKeys.testSessionFinishReason]: null,
+    [stateKeys.testSessionExitPromptVisible]: false,
     [stateKeys.testSessionReviewVisible]: false,
     [stateKeys.testSessionReviewFilter]: "all" as TestSessionReviewFilter,
     [stateKeys.testSessionReviewQuestionIndex]: 0,
