@@ -6,6 +6,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # Match before development-tools so we can coordinate with Expo and the website.
+      react:
+        patterns: ["react", "react-dom"]
+        update-types: [minor, patch]
       development-tools:
         dependency-type: development
         update-types: [minor, patch]
