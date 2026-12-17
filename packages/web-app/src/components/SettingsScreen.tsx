@@ -5,6 +5,7 @@ import {
   useSubscription,
 } from "@ebtest/shared/uklad";
 import { resolveLanguage, useI18n } from "@ebtest/shared/i18n";
+import { languageFlags, languageOrder } from "../languages";
 import { LandSelect } from "./LandSelect";
 import { UiIcon } from "./UiIcon";
 export function SettingsScreen() {
@@ -34,16 +35,16 @@ export function SettingsScreen() {
           <select
             id="app-language"
             value={language}
-            onChange={(e) =>
+            onChange={(event) =>
               runtime.dispatch([
                 appIds.events.preferencesLanguageSelected,
-                resolveLanguage(e.target.value),
+                resolveLanguage(event.target.value),
               ])
             }
           >
-            {Object.entries(LANGUAGES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
+            {languageOrder.map((code) => (
+              <option key={code} value={code} lang={code} dir="auto">
+                {languageFlags[code]} {LANGUAGES[code]}
               </option>
             ))}
           </select>

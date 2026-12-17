@@ -51,8 +51,7 @@ action updates for review.
 ## Contributing
 
 Issues and pull requests are welcome, including corrections to translations and
-explanations. Questions are based on the [BAMF catalogue](https://www.bamf.de)
-dated 7 May 2025; mistakes are possible.
+explanations. Questions are based on the [official BAMF catalogue](https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Einbuergerung/gesamtfragenkatalog-lebenindeutschland.pdf?__blob=publicationFile).
 
 ## License
 

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./components/*": "./src/components/*.tsx",
+    "./languages": "./src/languages.ts",
     "./bootstrap": "./src/bootstrap.ts",
     "./routes": "./src/routes.ts",
     "./platform": "./src/platform.ts",
